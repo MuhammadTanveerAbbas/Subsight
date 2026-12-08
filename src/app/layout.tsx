@@ -102,11 +102,17 @@ export const metadata: Metadata = {
   },
   icons: {
     icon: [
-      { url: "/Subsight.svg", type: "image/svg+xml", sizes: "any" },
+      { url: "/favicon.svg", type: "image/svg+xml", sizes: "any" },
+      {
+        url: "/favicon.ico",
+        type: "image/x-icon",
+        sizes:
+          "16x16 24x24 32x32 48x48 64x64 96x96 128x128 256x256",
+      },
       { url: "/favicon-32x32.png", type: "image/png", sizes: "32x32" },
-      { url: "/Subsight.png", type: "image/png", sizes: "any" },
+      { url: "/Subsight.png", type: "image/png", sizes: "1024x1024" },
     ],
-    shortcut: "/favicon-32x32.png",
+    shortcut: "/favicon.ico",
     apple: "/Subsight.png",
   },
 };

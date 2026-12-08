@@ -48,7 +48,7 @@ const nextConfig: NextConfig = {
       {
         // Force favicon/icon revalidation - prevents Vercel CDN from serving stale icons
         source:
-          "/:file(favicon\\.ico|favicon\\.png|icon\\.svg|apple-touch-icon\\.png|manifest\\.json)",
+          "/:file(favicon\\.ico|favicon\\.png|favicon\\.svg|favicon-32x32\\.png|icon\\.svg|apple-touch-icon\\.png|manifest\\.json)",
         headers: [
           {
             key: "Cache-Control",
@@ -56,7 +56,7 @@ const nextConfig: NextConfig = {
           },
           {
             key: "ETag",
-            value: 'W/"favicon-v1"',
+            value: 'W/"favicon-v2"',
           },
         ],
       },
