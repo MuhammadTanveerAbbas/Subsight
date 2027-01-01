@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useEffect, useMemo, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { createClient } from "@/lib/supabase/client";
 import { logError } from "@/lib/error-logger";
@@ -33,6 +33,7 @@ interface AuthContextType {
   signIn: (email: string, password: string) => Promise<void>;
   signOut: () => Promise<void>;
   deleteAccount: () => Promise<void>;
+  refreshProfile: () => Promise<Profile | null>;
   updateProfile: (updates: {
     full_name?: string;
     avatar_url?: string;
@@ -41,12 +42,45 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
+function errorMessage(error: unknown, fallback = "Something went wrong"): string {
+  if (error && typeof error === "object" && "message" in error) {
+    const message = (error as { message?: unknown }).message;
+    if (typeof message === "string" && message) return message;
+  }
+  return error instanceof Error && error.message ? error.message : fallback;
+}
+
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const supabase = useMemo(() => createClient(), []);
   const [user, setUser] = useState<User | null>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
   const [loading, setLoading] = useState(true);
   const { toast } = useToast();
+
+  const fetchProfile = useCallback(async (userId: string): Promise<Profile | null> => {
+    try {
+      const { data, error } = await supabase
+        .from("profiles")
+        .select(
+          "id, full_name, avatar_url, subscription_tier, stripe_customer_id, stripe_subscription_id, subscription_status, current_period_end, created_at, updated_at",
+        )
+        .eq("id", userId)
+        .single();
+
+      if (error && error.code !== "PGRST116") throw error;
+      if (data) {
+        setProfile(data);
+        return data as Profile;
+      }
+      return null;
+    } catch (error) {
+      const err = error as { message?: string; code?: string };
+      if (err?.message || err?.code) {
+        logError(error, { context: "fetchProfile", userId });
+      }
+      return null;
+    }
+  }, [supabase]);
 
   useEffect(() => {
     let isMounted = true;
@@ -83,7 +117,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           await fetchProfile(user.id);
         }
       } catch (error) {
-        if ((error as any)?.message || (error as any)?.code) {
+        if ((error as { message?: string; code?: string })?.message || (error as { message?: string; code?: string })?.code) {
           logError(error, { context: "initSession" });
         }
       } finally {
@@ -99,22 +133,17 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     };
   }, [supabase]);
 
-  const fetchProfile = async (userId: string) => {
-    try {
-      const { data, error } = await supabase
-        .from("profiles")
-        .select(
-          "id, full_name, avatar_url, subscription_tier, stripe_customer_id, stripe_subscription_id, subscription_status, current_period_end, created_at, updated_at",
-        )
-        .eq("id", userId)
-        .single();
 
-      if (error && error.code !== "PGRST116") throw error;
-      if (data) setProfile(data);
-    } catch (error: any) {
-      if (error?.message || error?.code) {
-        logError(error, { context: "fetchProfile", userId });
-      }
+  const refreshProfile = async (): Promise<Profile | null> => {
+    try {
+      const {
+        data: { user: current },
+      } = await supabase.auth.getUser();
+      if (!current) return null;
+      return await fetchProfile(current.id);
+    } catch (error) {
+      logError(error, { context: "refreshProfile" });
+      return null;
     }
   };
 
@@ -132,11 +161,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         title: "Success",
         description: "Account created successfully! Please check your email to verify.",
       });
-    } catch (error: any) {
+    } catch (error) {
       toast({
         variant: "destructive",
         title: "Sign Up Error",
-        description: error.message,
+        description: errorMessage(error),
       });
       throw error;
     }
@@ -155,11 +184,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         title: "Success",
         description: "Signed in successfully!",
       });
-    } catch (error: any) {
+    } catch (error) {
       toast({
         variant: "destructive",
         title: "Sign In Error",
-        description: error.message,
+        description: errorMessage(error),
       });
       throw error;
     }
@@ -177,11 +206,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         title: "Success",
         description: "Signed out successfully!",
       });
-    } catch (error: any) {
+    } catch (error) {
       toast({
         variant: "destructive",
         title: "Sign Out Error",
-        description: error.message,
+        description: errorMessage(error),
       });
     }
   };
@@ -200,11 +229,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         title: "Account Deleted",
         description: "Your account has been permanently deleted.",
       });
-    } catch (error: any) {
+    } catch (error) {
       toast({
         variant: "destructive",
         title: "Delete Account Error",
-        description: error.message,
+        description: errorMessage(error),
       });
       throw error;
     }
@@ -230,11 +259,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         title: "Success",
         description: "Profile updated successfully!",
       });
-    } catch (error: any) {
+    } catch (error) {
       toast({
         variant: "destructive",
         title: "Update Error",
-        description: error.message,
+        description: errorMessage(error),
       });
       throw error;
     }
@@ -248,6 +277,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     signIn,
     signOut,
     deleteAccount,
+    refreshProfile,
     updateProfile,
   };
 

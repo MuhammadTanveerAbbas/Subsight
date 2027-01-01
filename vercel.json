@@ -1,1 +1,6 @@
-{"name": "subsight-tracker"}
+{
+  "name": "subsight-tracker",
+  "crons": [
+    { "path": "/api/catalog/sync", "schedule": "30 4 * * *" }
+  ]
+}

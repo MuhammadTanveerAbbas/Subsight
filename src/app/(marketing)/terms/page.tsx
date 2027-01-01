@@ -40,7 +40,7 @@ function PageNav({ t, themeKey, toggle }: { t:T; themeKey:TK; toggle:()=>void })
   return (
     <nav className="nav-wrap" style={{ position:"fixed", top:0, left:0, right:0, zIndex:100, display:"flex", alignItems:"center", justifyContent:"space-between", padding:"0 48px", height:62, background:scrolled?t.navBg:"transparent", borderBottom:scrolled?`1px solid ${t.border}`:"none", backdropFilter:scrolled?"blur(14px)":"none", WebkitBackdropFilter:scrolled?"blur(14px)":"none", transition: "background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease" }}>
       <Link href="/" style={{ display:"flex", alignItems:"center", gap:9, textDecoration:"none" }}>
-        <Image src="/Subsight.png" className="brand-mark" alt="Subsight" width={28} height={28} style={{ borderRadius:7, flexShrink:0, display:"block" }} />
+        <Image src="/images/logo.png" className="brand-mark" alt="Subsight" width={28} height={28} style={{ borderRadius:7, flexShrink:0, display:"block" }} />
         <span style={{ fontFamily:"var(--font-display)", fontSize:17, fontWeight: 500, color:t.text, letterSpacing: 0 }}>Subsight</span>
       </Link>
 
@@ -71,22 +71,25 @@ function PageFooter({ t }: { t:T }) {
     <footer style={{ borderTop:`1px solid ${t.border}`, padding:"36px 24px" }}>
       <div className="footer-row" style={{ maxWidth:1080, margin:"0 auto", display:"flex", justifyContent:"space-between", alignItems:"center", flexWrap:"wrap", gap:16 }}>
         <div style={{ display:"flex", alignItems:"center", gap:8 }}>
-          <Image src="/Subsight.png" className="brand-mark" alt="Subsight" width={24} height={24} style={{ borderRadius:5, display:"block" }} />
+          <Image src="/images/logo.png" className="brand-mark" alt="Subsight" width={24} height={24} style={{ borderRadius:5, display:"block" }} />
           <span style={{ fontFamily:"var(--font-display)", fontSize:15, fontWeight: 500, color:t.text }}>Subsight</span>
         </div>
         <div style={{ display:"flex", gap:20, flexWrap:"wrap", justifyContent:"center" }}>
-          {([["Home","/"],["Pricing","/pricing"],["Privacy","/privacy"],["Terms","/terms"],["GitHub","https://github.com/MuhammadTanveerAbbas/Subsight-Tracker"]] as const).map(([l,h]) => (
+          {([["Home","/"],["Pricing","/pricing"],["About","/about"],["Privacy","/privacy"],["Terms","/terms"],["GitHub","https://github.com/MuhammadTanveerAbbas/Subsight-Tracker"]] as const).map(([l,h]) => (
             <a key={l} href={h} target={h.startsWith("http")?"_blank":"_self"} rel={h.startsWith("http")?"noopener":""} style={{ fontSize:12, color:t.text3, fontFamily:"var(--font-mono)", transition:"color 0.2s" }} onMouseEnter={e=>(e.currentTarget.style.color=t.green)} onMouseLeave={e=>(e.currentTarget.style.color=t.text3)}>{l}</a>
           ))}
         </div>
-        <p style={{ fontSize:11, color:t.text3, fontFamily:"var(--font-mono)" }}>© 2026 Subsight · MIT License</p>
+        <div style={{ display:"flex", alignItems:"center", gap:14, flexWrap:"wrap", justifyContent:"center" }}>
+          <p style={{ fontSize:11, color:t.text3, fontFamily:"var(--font-mono)" }}>© 2026 Subsight · MIT License</p>
+          <a href="https://muhammadtanveerabbas.vercel.app/" target="_blank" rel="noopener" style={{ fontSize:12, color:t.text, fontFamily:"var(--font-display)", fontWeight:500, textDecoration:"underline", textUnderlineOffset:3 }}>Built by Tanveer</a>
+        </div>
       </div>
     </footer>
   );
 }
 
 function Label({ text, t }: { text:string; t:T }) {
-  return <span style={{ fontSize: 12, letterSpacing: 0, color: t.greenInk, fontFamily:"var(--font-mono)", display:"block", marginBottom:14 }}>// {text}</span>;
+  return <span style={{ fontSize: 12, letterSpacing: 0, color: t.greenInk, fontFamily:"var(--font-mono)", display:"block", marginBottom:14 }}>{"// "}{text}</span>;
 }
 
 function TermsPage() {
@@ -117,6 +120,10 @@ function TermsPage() {
       body:  "You agree not to: (1) use the service for any illegal activity, (2) attempt to reverse-engineer, scrape, or abuse the API, (3) upload malicious content or compromise the security of the service, (4) use the service in a way that could damage, disable, or impair Subsight infrastructure, or (5) misrepresent your identity or affiliation.",
     },
     {
+      title: "Subscriptions and Billing",
+      body:  "Subsight's features are free. Subsight Pro is an optional supporter subscription at $9 USD per month after a 7-day free trial, with no feature gating. Payments are processed by Stripe. By starting a Pro subscription you authorize recurring monthly charges until you cancel. You can cancel or update your payment method at any time through the Stripe billing portal in Dashboard, then Billing. Canceling stops future charges and removes the Pro badge, while all app features remain available for free. Prices are shown in USD and may be subject to applicable taxes. If you believe you were charged in error, contact us before opening a dispute.",
+    },
+    {
       title: "AI Features Disclaimer",
       body:  "AI features (auto-fill, spending insights) are provided for convenience and informational purposes only. Outputs are generated by third-party AI models (Groq / GPT-OSS) and may contain errors. Subsight makes no warranty about the accuracy of AI outputs. Do not use AI-generated financial insights as your sole basis for financial decisions.",
     },
@@ -130,7 +137,7 @@ function TermsPage() {
     },
     {
       title: "Changes to Terms",
-      body:  "We reserve the right to modify these terms at any time. Changes will be communicated via the GitHub repository and, where possible, via email. Continued use of the service after changes constitutes acceptance of the updated terms. Last updated: March 24, 2026.",
+      body:  "We reserve the right to modify these terms at any time. Changes will be communicated via the GitHub repository and, where possible, via email. Continued use of the service after changes constitutes acceptance of the updated terms. Last updated: December 31, 2026.",
     },
     {
       title: "Contact",
@@ -147,7 +154,7 @@ function TermsPage() {
           <div style={{ marginBottom:48, animation:"fadeUp 0.6s ease both" }}>
             <Label text="Legal" t={t}/>
             <h1 style={{ fontFamily:"var(--font-display)", fontSize:"clamp(34px,5vw,56px)", fontWeight: 500, letterSpacing: 0, color:t.text, marginBottom:14, lineHeight:1.06 }}>Terms of Service</h1>
-            <p style={{ fontSize:13.5, color:t.text2, fontFamily:"var(--font-mono)", lineHeight:1.75 }}>Last updated: March 24, 2026 · These terms govern your use of Subsight. By using the service, you agree to the following.</p>
+            <p style={{ fontSize:13.5, color:t.text2, fontFamily:"var(--font-mono)", lineHeight:1.75 }}>Last updated: December 31, 2026 · These terms govern your use of Subsight. By using the service, you agree to the following.</p>
           </div>
           <div style={{ display:"flex", flexDirection:"column" }}>
             {sections.map((s,i) => (

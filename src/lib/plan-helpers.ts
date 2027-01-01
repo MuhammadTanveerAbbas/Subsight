@@ -1,7 +1,7 @@
 import type { Sub } from '@/app/(app)/dashboard/dashboard-types'
 import type { VaultItem } from '@/lib/types'
 
-export interface PriceChange {
+interface PriceChange {
   name: string
   oldAmount: number
   newAmount: number

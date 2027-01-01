@@ -11,7 +11,6 @@ import {
   ErrorBanner,
   PrimaryButton,
   StatusView,
-  authMono,
 } from "@/components/auth/auth-ui";
 
 export default function VerifyEmailPage() {
@@ -53,7 +52,7 @@ export default function VerifyEmailPage() {
         <AuthCard>
           <div className="flex flex-col items-center gap-3 py-6 text-center">
             <RefreshCw size={22} className="animate-spin" style={{ color: "var(--green)" }} />
-            <p className="text-[13px]" style={{ ...authMono, color: "var(--text2)" }}>
+            <p className="text-[13px]" style={{ color: "var(--text2)" }}>
               Checking your account…
             </p>
           </div>
@@ -79,9 +78,8 @@ export default function VerifyEmailPage() {
           {sent && (
             <div
               role="status"
-              className="mt-5 flex items-center justify-center gap-2 rounded-lg p-2.5 text-[12px]"
+              className="mt-5 flex items-center justify-center gap-2 rounded-md p-2.5 text-[12px]"
               style={{
-                ...authMono,
                 background: "var(--green-dim)",
                 border: "1px solid var(--green-border)",
                 color: "var(--green)",
@@ -100,7 +98,7 @@ export default function VerifyEmailPage() {
             type="button"
             onClick={() => signOut()}
             className="mt-4 text-[12px] underline underline-offset-2"
-            style={{ ...authMono, color: "var(--text3)", background: "none", border: "none", cursor: "pointer" }}
+            style={{ color: "var(--text3)", background: "none", border: "none", cursor: "pointer" }}
           >
             Sign out and use a different account
           </button>

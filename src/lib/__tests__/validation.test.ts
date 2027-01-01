@@ -4,7 +4,6 @@ import {
   validateImportData,
   sanitizeSubscriptionData,
 } from '../validation'
-import { BILLING_CYCLES, CURRENCIES } from '../types'
 
 const validSubscription = {
   name: 'Netflix',
@@ -162,7 +161,7 @@ describe('validateImportData', () => {
     const result = validateImportData({ not: 'an array' })
     expect(result.success).toBe(false)
     if (!result.success) {
-      expect(result.error).toContain('Expected array')
+      expect(result.error).toContain('expected array')
     }
   })
 

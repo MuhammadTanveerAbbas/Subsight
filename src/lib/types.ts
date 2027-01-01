@@ -81,7 +81,7 @@ export const CATEGORY_ICONS: Record<string, React.ElementType> = {
   default: HelpCircle,
 };
 
-export const ICON_CATEGORIES: Record<string, Record<string, React.ElementType>> = {
+const ICON_CATEGORIES: Record<string, Record<string, React.ElementType>> = {
   "Entertainment": {
     streaming: Tv,
     music: Music,
@@ -142,6 +142,8 @@ export interface Subscription {
   reminderDaysBefore?: 1 | 3 | 7 | 14;
   nextRenewalDate?: string | null; // ISO date (YYYY-MM-DD) or null
   lastReminderSent?: string | null;
+  cancelByDate?: string | null;
+  cancelState?: "none" | "planned" | "canceled";
   usageCount?: number;
   lastUsed?: string;
 }
@@ -161,11 +163,11 @@ export interface CustomCategory {
   icon: string;
 }
 
-export interface CurrencyRate {
+interface CurrencyRate {
   [key: string]: number;
 }
 
-export type SubscriptionFormData = Omit<Subscription, "id">;
+type SubscriptionFormData = Omit<Subscription, "id">;
 
 /* ── Vault (personal expense tracker) ─────────────────────────────────── */
 

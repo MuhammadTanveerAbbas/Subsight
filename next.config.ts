@@ -2,6 +2,7 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   allowedDevOrigins: ["192.168.100.5"],
+  agentRules: false,
   turbopack: {},
   typescript: {
     ignoreBuildErrors: false,
@@ -10,45 +11,28 @@ const nextConfig: NextConfig = {
   compress: true,
   reactStrictMode: true,
   experimental: {
-    optimizePackageImports: [
-      "lucide-react",
-      "recharts",
-      "@radix-ui/react-icons",
-    ],
+    optimizePackageImports: ["lucide-react", "recharts"],
   },
   compiler: {
     removeConsole: {
       exclude: ["error"],
     },
   },
-  images: {
-    remotePatterns: [
+  async redirects() {
+    return [
       {
-        protocol: "https",
-        hostname: "placehold.co",
-        port: "",
-        pathname: "/**",
+        source: "/Subsight.png",
+        destination: "/images/logo.png",
+        permanent: true,
       },
-      {
-        protocol: "https",
-        hostname: "images.unsplash.com",
-        port: "",
-        pathname: "/**",
-      },
-      {
-        protocol: "https",
-        hostname: "picsum.photos",
-        port: "",
-        pathname: "/**",
-      },
-    ],
+    ];
   },
   async headers() {
     return [
       {
         // Force favicon/icon revalidation - prevents Vercel CDN from serving stale icons
         source:
-          "/:file(favicon\\.ico|favicon\\.png|favicon\\.svg|favicon-32x32\\.png|icon\\.svg|apple-touch-icon\\.png|manifest\\.json)",
+          "/:file(favicon\\.ico|favicon\\.svg|favicon-32x32\\.png|apple-touch-icon\\.png|manifest\\.webmanifest)",
         headers: [
           {
             key: "Cache-Control",
@@ -57,6 +41,15 @@ const nextConfig: NextConfig = {
           {
             key: "ETag",
             value: 'W/"favicon-v2"',
+          },
+        ],
+      },
+      {
+        source: "/images/logo.png",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=0, must-revalidate",
           },
         ],
       },
@@ -90,7 +83,7 @@ const nextConfig: NextConfig = {
           {
             key: "Content-Security-Policy",
             value:
-              "default-src 'self'; script-src 'self' 'unsafe-eval' 'unsafe-inline' https://js.stripe.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; frame-src 'self' https://js.stripe.com; connect-src 'self' https://generativelanguage.googleapis.com https://*.supabase.co https://api.stripe.com;",
+              "default-src 'self'; script-src 'self' 'unsafe-eval' 'unsafe-inline' https://js.stripe.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; frame-src 'self' https://js.stripe.com; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://api.stripe.com;",
           },
         ],
       },

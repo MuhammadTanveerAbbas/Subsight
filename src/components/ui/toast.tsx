@@ -76,12 +76,12 @@ const VARIANT_META: Record<
   string,
   { Icon: React.ElementType; color: string; progressColor: string }
 > = {
-  success:     { Icon: CheckCircle2,   color: "#22c55e", progressColor: "#22c55e" },
-  error:       { Icon: AlertCircle,    color: "#ef4444", progressColor: "#ef4444" },
-  warning:     { Icon: AlertTriangle,  color: "#f59e0b", progressColor: "#f59e0b" },
-  info:        { Icon: Info,           color: "#3b82f6", progressColor: "#3b82f6" },
-  default:     { Icon: Info,           color: "#3b82f6", progressColor: "#3b82f6" },
-  destructive: { Icon: AlertCircle,    color: "#ef4444", progressColor: "#ef4444" },
+  success:     { Icon: CheckCircle2,   color: "var(--icon-green)", progressColor: "var(--icon-green)" },
+  error:       { Icon: AlertCircle,    color: "var(--icon-red)", progressColor: "var(--icon-red)" },
+  warning:     { Icon: AlertTriangle,  color: "var(--icon-amber)", progressColor: "var(--icon-amber)" },
+  info:        { Icon: Info,           color: "var(--icon-blue)", progressColor: "var(--icon-blue)" },
+  default:     { Icon: Info,           color: "var(--icon-blue)", progressColor: "var(--icon-blue)" },
+  destructive: { Icon: AlertCircle,    color: "var(--icon-red)", progressColor: "var(--icon-red)" },
 }
 
 // ── Auto-dismiss duration (ms) ────────────────────────────────────────────────

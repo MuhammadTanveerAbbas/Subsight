@@ -35,7 +35,18 @@ export async function GET(req: NextRequest) {
     let sent = 0
     let failed = 0
 
-    for (const sub of subscriptions as any[]) {
+    type ReminderSub = {
+      id: string;
+      user_id: string;
+      name: string;
+      amount: number;
+      currency: string;
+      category: string | null;
+      next_renewal_date: string;
+      reminder_days_before: number | null;
+      last_reminder_sent: string | null;
+    };
+    for (const sub of subscriptions as ReminderSub[]) {
       const { data: userData, error: userError } = await supabase.auth.admin.getUserById(sub.user_id)
 
       if (userError || !userData.user?.email) {
@@ -64,7 +75,7 @@ export async function GET(req: NextRequest) {
             weekday: 'long', year: 'numeric', month: 'long', day: 'numeric',
           }),
           daysUntilRenewal: daysUntil,
-          category: sub.category,
+          category: sub.category ?? undefined,
         })
 
         const { error: updateError } = await supabase
@@ -90,7 +101,16 @@ export async function GET(req: NextRequest) {
 
     let cancelSent = 0
 
-    for (const sub of (cancellations ?? []) as any[]) {
+    type CancellationSub = {
+      id: string;
+      user_id: string;
+      name: string;
+      cancel_by_date: string;
+      cancel_state: string;
+      reminder_days_before: number | null;
+      last_reminder_sent: string | null;
+    };
+    for (const sub of (cancellations ?? []) as CancellationSub[]) {
       if (!cancelReminderDue({
         cancelByDate: sub.cancel_by_date,
         cancelState: sub.cancel_state,

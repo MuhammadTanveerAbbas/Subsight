@@ -96,7 +96,7 @@ export async function POST(req: NextRequest) {
     body = createSchema.parse(await req.json())
   } catch (err) {
     if (err instanceof z.ZodError) {
-      return Response.json({ error: err.errors.map((e) => e.message).join(', ') }, { status: 400 })
+      return Response.json({ error: err.issues.map((e) => e.message).join(', ') }, { status: 400 })
     }
     return Response.json({ error: 'Invalid request body' }, { status: 400 })
   }
@@ -157,7 +157,7 @@ export async function PATCH(req: NextRequest) {
     body = updateSchema.parse(await req.json())
   } catch (err) {
     if (err instanceof z.ZodError) {
-      return Response.json({ error: err.errors.map((e) => e.message).join(', ') }, { status: 400 })
+      return Response.json({ error: err.issues.map((e) => e.message).join(', ') }, { status: 400 })
     }
     return Response.json({ error: 'Invalid request body' }, { status: 400 })
   }

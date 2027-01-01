@@ -8,13 +8,20 @@ import {
 import { createClient } from "@/lib/supabase/client";
 import { useAuth } from "@/contexts/auth-context";
 import type { T } from "@/app/(app)/dashboard/dashboard-constants";
+import {
+  PRO_PLAN_NAME,
+  formatBillingDate,
+  subscriptionStatusLabel,
+} from "@/lib/billing";
 
 export function ProfileView({
   t,
   toast,
+  onNav,
 }: {
   t: T;
   toast: (m: string, tp: "success" | "error" | "info" | "warning") => void;
+  onNav: (id: string) => void;
 }) {
   const { user, profile, updateProfile, deleteAccount } = useAuth();
   const [form, setForm]           = useState({ name: "", avatar: "" });
@@ -83,6 +90,12 @@ export function ProfileView({
       </div>
     );
   }
+
+  const isPro = profile?.subscription_tier === "pro";
+  const planStatusLabel = isPro
+    ? subscriptionStatusLabel(profile?.subscription_status)
+    : "Free plan";
+  const periodDate = formatBillingDate(profile?.current_period_end);
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 18, maxWidth: 640, margin: "0 auto", width: "100%" }}>
@@ -176,7 +189,7 @@ export function ProfileView({
         </div>
       </div>
 
-      {/* Plan info all features free */}
+      {/* Plan info */}
       <div style={{ background: t.surface, border: `1px solid ${t.border}`, borderRadius: 12, padding: "20px 22px" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 12 }}>
           <Sparkles size={14} color={t.greenInk} aria-hidden="true" />
@@ -184,12 +197,24 @@ export function ProfileView({
             Your Plan
           </span>
         </div>
-        <div style={{ background: t.greenDim, border: `1px solid ${t.greenBorder}`, borderRadius: 10, padding: "13px 16px", display: "flex", alignItems: "center", gap: 10 }}>
-          <div style={{ width: 8, height: 8, borderRadius: "50%", background: t.green, boxShadow: "none", flexShrink: 0 }} />
-          <span style={{ fontSize: 13, fontWeight: 500, color: t.greenInk, fontFamily: "var(--font-display)" }}>
-            All Features Included Free Forever
-          </span>
+        <div style={{ background: t.greenDim, border: `1px solid ${t.greenBorder}`, borderRadius: 10, padding: "13px 16px", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, flexWrap: "wrap" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+            <div style={{ width: 8, height: 8, borderRadius: "50%", background: t.green, boxShadow: "none", flexShrink: 0 }} />
+            <span style={{ fontSize: 13, fontWeight: 500, color: t.greenInk, fontFamily: "var(--font-display)" }}>
+              {isPro ? PRO_PLAN_NAME : "Free"} · {planStatusLabel}
+            </span>
+          </div>
+          {isPro && periodDate && (
+            <span style={{ fontSize: 11, color: t.greenInk, fontFamily: "var(--font-mono)" }}>
+              Period ends {periodDate}
+            </span>
+          )}
         </div>
+        <p style={{ fontSize: 12, color: t.text3, fontFamily: "var(--font-mono)", marginTop: 12, lineHeight: 1.6 }}>
+          {isPro
+            ? "Thanks for supporting Subsight. Every feature is included with your Pro plan."
+            : "Every feature is included free. Pro is an optional supporter plan with a badge."}
+        </p>
         <div style={{ marginTop: 14, display: "flex", flexDirection: "column", gap: 8 }}>
           {[
             "Unlimited subscriptions",
@@ -204,6 +229,17 @@ export function ProfileView({
             </div>
           ))}
         </div>
+        <button
+          onClick={() => onNav("billing")}
+          style={{
+            marginTop: 16, background: t.surface2, color: t.text,
+            border: `1px solid ${t.border2}`, borderRadius: 8,
+            padding: "10px 16px", fontSize: 12.5, fontWeight: 500,
+            fontFamily: "var(--font-display)", cursor: "pointer",
+          }}
+        >
+          {isPro ? "Manage billing" : "View billing and Pro"}
+        </button>
       </div>
 
       {/* Privacy & Security */}

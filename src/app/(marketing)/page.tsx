@@ -6,7 +6,7 @@ import {
   ArrowRight, Check, ChevronDown, ChevronUp, ChevronRight,
   TrendingUp, Zap, Sun, Moon, Bell, CreditCard,
   BarChart3, ArrowUpRight, Lock, Globe, RefreshCw, GitBranch, Wallet, Target, ListTree, UserPlus,
-  FileJson, FileSpreadsheet, FileText, Cloud, Play,
+  FileJson, FileSpreadsheet, FileText,
 } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
@@ -14,7 +14,23 @@ import type { Theme, ThemeKey } from "./marketing-constants";
 import { DARK, LIGHT } from "./marketing-constants";
 import LetterGlitch from "@/components/LetterGlitch";
 import { Safari } from "@/components/ui/safari";
-import { SiFigma, SiNetflix, SiSpotify, SiApple, SiVercel, SiStripe, SiYoutube } from "react-icons/si";
+import { SiFigma, SiNotion, SiNetflix, SiSpotify } from "react-icons/si";
+import { FaAws } from "react-icons/fa6";
+
+// Shared renewal demo data, used by the calendar section.
+const CAL_RENEWALS = [
+  { day: 6,  name: "AWS",     cat: "Cloud",        amt: "$43.20", Icon: FaAws,     brand: "#FF9900" },
+  { day: 11, name: "Spotify", cat: "Music",        amt: "$10.99", Icon: SiSpotify, brand: "#1DB954" },
+  { day: 14, name: "Figma",   cat: "Design",       amt: "$15.00", Icon: SiFigma,   brand: "#F24E1E" },
+  { day: 21, name: "Notion",  cat: "Productivity", amt: "$16.00", Icon: SiNotion,  brand: "" },
+  { day: 28, name: "Netflix", cat: "Streaming",    amt: "$15.99", Icon: SiNetflix, brand: "#E50914" },
+];
+
+// Monthly total for the renewal demo data, kept honest by deriving it from the rows.
+const CAL_TOTAL = CAL_RENEWALS.reduce((sum, e) => sum + parseFloat(e.amt.replace("$", "")), 0).toFixed(2);
+
+// Adds an alpha suffix to a 6 digit hex color so brand tints work in both themes.
+const withAlpha = (hex: string, alpha: string) => (/^#[0-9a-fA-F]{6}$/.test(hex) ? `${hex}${alpha}` : hex);
 
 // ─── Scroll reveal ────────────────────────────────────────────────────────────
 function Reveal({ children, delay: _delay = 0, y: _y = 0 }: { children: React.ReactNode; delay?: number; y?: number }) {
@@ -26,55 +42,38 @@ function Label({ text, t }: { text:string; t:Theme }) {
   return <span style={{ fontSize: 12, color: t.text3, fontFamily:"var(--font-display)", display:"block", marginBottom:12 }}>{text}</span>;
 }
 
-// ─── Ticker ───────────────────────────────────────────────────────────────────
-function Ticker({ t }: { t:Theme }) {
-  const items: { word:string; Icon:React.ElementType }[] = [
-    { word:"Analytics", Icon:BarChart3 },
-    { word:"Insights",  Icon:Sparkles },
-    { word:"Tracking",  Icon:Target },
-    { word:"Vault",     Icon:Lock },
-    { word:"Budgets",   Icon:Wallet },
-    { word:"Export",    Icon:Download },
-    { word:"Alerts",    Icon:Bell },
-    { word:"Trends",    Icon:TrendingUp },
-    { word:"Security",  Icon:Shield },
-    { word:"Automation",Icon:Zap },
-  ];
-  const track = [...items, ...items];
-  return (
-    <div style={{ borderTop:`1px solid ${t.border}`, borderBottom:`1px solid ${t.border}`, background:t.surface, padding:"14px 0", overflow:"hidden" }}>
-      <style>{`@keyframes subsight-ticker{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}`}</style>
-      <div style={{ display:"flex", gap:48, width:"max-content", animation:"subsight-ticker 28s linear infinite" }}>
-        {track.map(({ word, Icon },i) => (
-          <span key={i} style={{ display:"inline-flex", alignItems:"center", gap:8, fontSize:12, color:t.text2, fontFamily:"var(--font-display)", whiteSpace:"nowrap" }}>
-            <Icon size={14} strokeWidth={1.5} color={t.greenInk} />
-            {word}
-          </span>
-        ))}
-      </div>
-    </div>
-  );
-}
-
 // ─── Mini bar chart (Dashboard Preview) ──────────────────────────────────────
 function MiniBars({ t }: { t:Theme }) {
   const months = ["J","F","M","A","M","J","J","A","S","O","N","D"];
+  const full   = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
   const vals   = [29,31,27,34,42,38,31,46,39,35,43,38];
   const max    = Math.max(...vals);
+  const [hover, setHover] = useState<number | null>(null);
+  const [pinned, setPinned] = useState<number | null>(null);
+  const shown = pinned ?? hover;
+  const shownVal = shown === null ? null : vals[shown] ?? null;
   return (
     <div style={{ flex:1, padding:"14px 16px 8px", borderRight:`1px solid ${t.border}`, minWidth:0, display:"flex", flexDirection:"column" }}>
-      <div style={{ display:"flex", alignItems:"center", gap:8, marginBottom:8 }}>
-        <BarChart3 size={16} strokeWidth={1.5} color={t.text2} />
+      <div style={{ display:"flex", alignItems:"center", gap:8, marginBottom:8, minHeight:16 }}>
+        <BarChart3 size={16} strokeWidth={1.5} color={t.text2} aria-hidden="true" />
         <span style={{ fontSize: 12, color:t.text2, fontFamily:"var(--font-display)" }}>Monthly spending</span>
+        {shown !== null && shownVal !== null && (
+          <span style={{ marginLeft:"auto", fontSize:11, color:t.text, fontFamily:"var(--font-mono)", fontVariantNumeric:"tabular-nums" }}>
+            {full[shown]} · ${shownVal}
+          </span>
+        )}
       </div>
       <div style={{ display:"flex", alignItems:"stretch", gap:4, flex:1, minHeight:0 }}>
         {vals.map((v,i) => (
-          <div key={i} style={{ flex:1, display:"flex", flexDirection:"column", alignItems:"center", gap:2, minWidth:0 }}>
-            <div style={{ width:"100%", background:t.surface2, borderRadius:2, flex:1, minHeight:0, display:"flex", alignItems:"flex-end" }}>
-              <div style={{ width:"100%", borderRadius:"2px 2px 0 0", background:i===11?t.green:t.border2, height:`${(v/max)*100}%` }} />
+          <button key={i} type="button" aria-label={`${full[i]}: $${v}`} aria-pressed={pinned === i}
+            onMouseEnter={()=>setHover(i)} onMouseLeave={()=>setHover(null)}
+            onClick={()=>setPinned(p => p === i ? null : i)}
+            style={{ flex:1, display:"flex", flexDirection:"column", alignItems:"center", gap:2, minWidth:0, padding:0, border:"none", background:"none", cursor:"pointer" }}>
+            <div style={{ width:"100%", background: shown === i ? t.greenDim : t.surface2, borderRadius:2, flex:1, minHeight:0, display:"flex", alignItems:"flex-end", transition:"background-color 0.15s ease" }}>
+              <div style={{ width:"100%", borderRadius:"2px 2px 0 0", background: i === 11 || shown === i ? t.green : t.border2, height:`${(v/max)*100}%`, transformOrigin:"bottom", animation:`dashpv-bar 0.6s ${0.04*i}s cubic-bezier(.22,1,.36,1) both`, transition:"background-color 0.15s ease" }} />
             </div>
-            <span style={{ fontSize:11, color:t.text3, fontFamily:"var(--font-mono)" }}>{months[i]}</span>
-          </div>
+            <span style={{ fontSize:11, color: shown === i ? t.text2 : t.text3, fontFamily:"var(--font-mono)", transition:"color 0.15s ease" }}>{months[i]}</span>
+          </button>
         ))}
       </div>
     </div>
@@ -82,30 +81,59 @@ function MiniBars({ t }: { t:Theme }) {
 }
 
 // ─── Mini donut (Dashboard Preview) ──────────────────────────────────────────
-function MiniDonut({ t }: { t:Theme }) {
-  const segs = [{ p:33 },{ p:28 },{ p:22 },{ p:17 }];
-  const colors = [t.green, t.border2, t.surface3, t.surface2];
-  const r=34, cx=44, cy=44, circ=2*Math.PI*r;
+function MiniDonut({ t, monthly }: { t:Theme; monthly:number }) {
+  const segs = [
+    { label:"Dev tools", p:33, color:t.green },
+    { label:"Design",    p:28, color:t.amber },
+    { label:"Cloud",     p:22, color:t.blue },
+    { label:"Other",     p:17, color:t.text3 },
+  ];
+  const [hover, setHover] = useState<number | null>(null);
+  const [focus, setFocus] = useState<number | null>(null);
+  const shown = focus ?? hover;
+  const shownSeg = shown === null ? null : segs[shown] ?? null;
+  const r=32, cx=42, cy=42, circ=2*Math.PI*r, gap=5;
   let cum=0;
   return (
-    <div style={{ padding:"16px", display:"flex", alignItems:"center", gap:12, flexShrink:0, minWidth:0 }}>
-      <svg width="88" height="88" viewBox="0 0 88 88" aria-label="Spending by category">
-        {segs.map((seg,i) => {
-          const dash=(seg.p/100)*circ, off=-((cum/100)*circ);
-          cum+=seg.p;
-          return <circle key={i} cx={cx} cy={cy} r={r} fill="none" stroke={colors[i]} strokeWidth="12" strokeDasharray={`${dash} ${circ-dash}`} strokeDashoffset={off} style={{ transform:"rotate(-90deg)", transformOrigin:`${cx}px ${cy}px` }} />;
-        })}
-        <text x={cx} y={cy-4} textAnchor="middle" fill={t.text} fontSize="14" fontFamily="var(--font-display)" fontWeight="500">$388</text>
-        <text x={cx} y={cy+12} textAnchor="middle" fill={t.text3} fontSize="11" fontFamily="var(--font-display)">per month</text>
-      </svg>
-      <div style={{ display:"flex", flexDirection:"column", gap:8 }}>
-        {["Dev tools","Design","Cloud","Other"].map((label,i) => (
-          <div key={i} style={{ display:"flex", alignItems:"center", gap:8 }}>
-            <span style={{ width:6, height:6, borderRadius:1, background:colors[i], flexShrink:0 }} />
-            <span style={{ fontSize: 12, color:t.text2, fontFamily:"var(--font-display)" }}>{label}</span>
-            <span style={{ fontSize: 12, color:t.text, fontFamily:"var(--font-mono)", marginLeft:"auto", fontVariantNumeric:"tabular-nums" }}>{segs[i]?.p ?? 0}%</span>
-          </div>
-        ))}
+    <div style={{ padding:"14px 16px", display:"flex", flexDirection:"column", justifyContent:"center", gap:12, flexShrink:0, minWidth:0 }}>
+      <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", gap:16 }}>
+        <span style={{ fontSize:12, color:t.text2, fontFamily:"var(--font-display)" }}>By category</span>
+        <span style={{ fontSize:10, color:t.text3, fontFamily:"var(--font-mono)" }}>NOV</span>
+      </div>
+      <div style={{ display:"flex", alignItems:"center", gap:16 }}>
+        <svg width="84" height="84" viewBox="0 0 84 84" role="img" aria-label={`Spending by category, $${Math.round(monthly)} per month`} style={{ flexShrink:0, overflow:"visible", animation:"dashpv-in 0.6s 0.25s cubic-bezier(.22,1,.36,1) both" }}>
+          <circle cx={cx} cy={cy} r={r} fill="none" stroke={t.surface2} strokeWidth="10" />
+          {segs.map((seg,i) => {
+            const dash=(seg.p/100)*circ, off=-((cum/100)*circ);
+            cum+=seg.p;
+            const dim = shown !== null && shown !== i;
+            return <circle key={i} cx={cx} cy={cy} r={r} fill="none" stroke={seg.color}
+              strokeWidth={shown === i ? 12 : 10}
+              opacity={dim ? 0.3 : 1}
+              strokeDasharray={`${Math.max(dash-gap, 0.5)} ${circ-dash+gap}`} strokeDashoffset={off}
+              onMouseEnter={()=>setHover(i)} onMouseLeave={()=>setHover(null)}
+              onClick={()=>setFocus(f => f === i ? null : i)}
+              style={{ transform:"rotate(-90deg)", transformOrigin:`${cx}px ${cy}px`, transition:"stroke-width 0.15s ease, opacity 0.15s ease", cursor:"pointer" }} />;
+          })}
+          <text x={cx} y={cy-2} textAnchor="middle" fill={t.text} fontSize="13" fontFamily="var(--font-display)" fontWeight="500">
+            {shownSeg ? `$${Math.round(monthly*shownSeg.p/100)}` : `$${Math.round(monthly)}`}
+          </text>
+          <text x={cx} y={cy+12} textAnchor="middle" fill={t.text3} fontSize="9" fontFamily="var(--font-display)">
+            {shownSeg ? shownSeg.label : "per month"}
+          </text>
+        </svg>
+        <div style={{ display:"flex", flexDirection:"column", gap:8, minWidth:118 }}>
+          {segs.map((seg,i) => (
+            <button key={seg.label} type="button" aria-pressed={focus === i} aria-label={`${seg.label}, ${seg.p} percent`}
+              onMouseEnter={()=>setHover(i)} onMouseLeave={()=>setHover(null)}
+              onClick={()=>setFocus(f => f === i ? null : i)}
+              style={{ display:"flex", alignItems:"center", gap:7, padding:"2px 4px", margin:"-2px -4px", borderRadius:6, border:"none", background: shown === i ? t.surface2 : "transparent", cursor:"pointer", textAlign:"left", transition:"background-color 0.15s ease" }}>
+              <span style={{ width:7, height:7, borderRadius:2, background:seg.color, flexShrink:0 }} />
+              <span style={{ fontSize:11.5, color:t.text2, fontFamily:"var(--font-display)" }}>{seg.label}</span>
+              <span style={{ fontSize:11, color:t.text, fontFamily:"var(--font-mono)", marginLeft:"auto", fontVariantNumeric:"tabular-nums" }}>{seg.p}%</span>
+            </button>
+          ))}
+        </div>
       </div>
     </div>
   );
@@ -220,36 +248,77 @@ function MobileDashPreview({ t }: { t:Theme }) {
 
 // ─── Dashboard Preview ────────────────────────────────────────────────────────
 function DashPreview({ t }: { t:Theme }) {
-  const rows = [
-    { name:"Netflix",  cat:"Streaming",   amt:"$15.99", warn:false, due:"3d" },
-    { name:"AWS",      cat:"Cloud",       amt:"$43.20", warn:true,  due:"1d" },
-    { name:"Notion",   cat:"Productivity",amt:"$16.00", warn:false, due:"8d" },
-    { name:"Figma",    cat:"Design",      amt:"$15.00", warn:false, due:"5d" },
+  const SUBS = [
+    { id:"aws",     name:"AWS",     cat:"Cloud",        amt:43.20, due:1 },
+    { id:"netflix", name:"Netflix", cat:"Streaming",    amt:15.99, due:3 },
+    { id:"figma",   name:"Figma",   cat:"Design",       amt:15.00, due:5 },
+    { id:"notion",  name:"Notion",  cat:"Productivity", amt:16.00, due:8 },
+    { id:"spotify", name:"Spotify", cat:"Music",        amt:10.99, due:11 },
+    { id:"github",  name:"GitHub",  cat:"Dev tools",    amt:4.00,  due:17 },
   ];
+  // Base figures describe the whole account. The six rows above are the part shown.
+  const BASE_MONTHLY = 388.18;
+  const BASE_ACTIVE = 14;
+  const [paused, setPaused] = useState<string[]>([]);
+  const [sort, setSort] = useState<{ key:"due"|"amount"|"name"; dir:1|-1 }>({ key:"due", dir:1 });
+  const isPaused = (id:string) => paused.includes(id);
+  const toggle = (id:string) => setPaused(p => p.includes(id) ? p.filter(x => x !== id) : [...p, id]);
+  const monthly = BASE_MONTHLY - SUBS.filter(s => isPaused(s.id)).reduce((n,s) => n + s.amt, 0);
+  const active = BASE_ACTIVE - paused.length;
+  const enabled = SUBS.filter(s => !isPaused(s.id));
+  const next = enabled.length ? enabled.reduce((a,b) => a.due <= b.due ? a : b) : null;
+  const val = (s:typeof SUBS[number]) => sort.key === "amount" ? s.amt : sort.key === "name" ? s.name : s.due;
+  const sorted = [...SUBS].sort((a,b) => {
+    const va = val(a), vb = val(b);
+    const c = typeof va === "number" && typeof vb === "number" ? va - vb : String(va).localeCompare(String(vb));
+    return c * sort.dir;
+  });
+  const setSortKey = (key:"due"|"amount"|"name") => setSort(s => s.key === key ? { key, dir: s.dir === 1 ? -1 : 1 } : { key, dir: 1 });
+  const kpis = [
+    { l:"Monthly Spend", v:`$${monthly.toFixed(2)}`, I:CreditCard, hint: paused.length ? `${paused.length} paused` : "this month", tone:t.text },
+    { l:"Active Subs",   v:String(active),           I:Zap,        hint:"running",   tone:t.text },
+    { l:"Annual Total",  v:`$${Math.round(monthly*12).toLocaleString("en-US")}`, I:TrendingUp, hint:"projected", tone:t.text },
+    { l:"Due Soon",      v: next ? next.name : "None", I:Bell,     hint: next ? `in ${next.due} ${next.due === 1 ? "day" : "days"}` : "all paused", tone: next && next.due <= 3 ? t.amber : t.text },
+  ];
+  const sortHead = (key:"due"|"amount"|"name", label:string) => (
+    <button type="button" onClick={()=>setSortKey(key)} aria-label={`Sort by ${label}`}
+      style={{ display:"inline-flex", alignItems:"center", gap:3, padding:0, border:"none", background:"none", cursor:"pointer", fontSize:11, color: sort.key === key ? t.text : t.text3, fontFamily:"var(--font-mono)", transition:"color 0.15s ease" }}>
+      {label}
+      <span style={{ display:"inline-flex", opacity: sort.key === key ? 1 : 0.4 }}>
+        {sort.key === key && sort.dir === -1 ? <ChevronDown size={10} aria-hidden="true" /> : <ChevronUp size={10} aria-hidden="true" />}
+      </span>
+    </button>
+  );
   return (
-    <div style={{ background:t.surface, overflow:"hidden", width:"100%", height:"100%", minWidth:0, display:"flex", flexDirection:"column" }}>
+    <div className="dashpv" style={{ "--dash-focus": t.green, background:t.surface, overflow:"hidden", width:"100%", height:"100%", minWidth:0, display:"flex", flexDirection:"column" } as React.CSSProperties}>
+      <style>{`
+        .dashpv button{font:inherit;color:inherit;background:none;border:none;padding:0}
+        .dashpv :focus-visible{outline:2px solid var(--dash-focus);outline-offset:2px;border-radius:6px}
+        .dashpv-scroll{scrollbar-width:none;-ms-overflow-style:none;overscroll-behavior:contain}
+        .dashpv-scroll::-webkit-scrollbar{width:0;height:0;display:none}
+        @keyframes dashpv-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+        @keyframes dashpv-pop{from{opacity:.35;transform:translateY(3px)}}
+        @keyframes dashpv-bar{from{transform:scaleY(0)}}
+      `}</style>
       {/* Chrome bar */}
-      <div style={{ background:t.surface2, borderBottom:`1px solid ${t.border}`, padding:"10px 18px", display:"flex", alignItems:"center", gap:8 }}>
+      <div style={{ background:t.surface2, borderBottom:`1px solid ${t.border}`, padding:"10px 18px", display:"flex", alignItems:"center", gap:8, animation:"dashpv-in 0.5s cubic-bezier(.22,1,.36,1) both" }}>
         <span style={{ width:7, height:7, borderRadius:"50%", background:t.green, flexShrink:0 }} />
         <span style={{ fontSize: 12, color:t.text2, fontFamily:"var(--font-display)" }}>Dashboard</span>
         <span style={{ marginLeft:"auto", fontSize:11, color:t.text3, fontFamily:"var(--font-mono)" }}>Overview</span>
       </div>
       {/* KPI row */}
       <div className="dash-preview-kpi" style={{ display:"grid", gridTemplateColumns:"repeat(4,1fr)", borderBottom:`1px solid ${t.border}`, flexShrink:0 }}>
-        {[
-          { l:"Monthly Spend", v:"$388.18", I:CreditCard,  hint:"this month",  tone:t.text },
-          { l:"Active Subs",   v:"14",      I:Zap,         hint:"running",      tone:t.text },
-          { l:"Annual Total",  v:"$4,658",  I:TrendingUp,  hint:"projected",    tone:t.text },
-          { l:"Due Soon",      v:"AWS",     I:Bell,        hint:"in 1 day",     tone:t.amber },
-        ].map(({ l,v,I,hint,tone },i) => (
-          <div key={i} style={{ padding:"14px 16px", borderRight:i<3?`1px solid ${t.border}`:"none", display:"flex", flexDirection:"column", gap:8, minWidth:0 }}>
+        {kpis.map(({ l,v,I,hint,tone },i) => (
+          <div key={i} style={{ padding:"14px 16px", borderRight:i<3?`1px solid ${t.border}`:"none", display:"flex", flexDirection:"column", gap:8, minWidth:0, transition:"background-color 0.15s ease", animation:`dashpv-in 0.55s ${0.06 + i*0.06}s cubic-bezier(.22,1,.36,1) both` }}
+            onMouseEnter={e=>{ (e.currentTarget as HTMLElement).style.background=t.surface2; }}
+            onMouseLeave={e=>{ (e.currentTarget as HTMLElement).style.background="transparent"; }}>
             <div style={{ display:"flex", alignItems:"center", gap:8 }}>
               <span style={{ width:24, height:24, borderRadius:6, background:t.surface2, display:"flex", alignItems:"center", justifyContent:"center", flexShrink:0 }}>
-                <I size={13} strokeWidth={1.5} color={t.text3} />
+                <I size={13} strokeWidth={1.5} color={t.text3} aria-hidden="true" />
               </span>
               <span style={{ fontSize:11, color:t.text3, fontFamily:"var(--font-display)" }}>{l}</span>
             </div>
-            <div style={{ fontFamily:"var(--font-display)", fontSize:20, fontWeight:500, color:tone, lineHeight:1, fontVariantNumeric:"tabular-nums", whiteSpace:"nowrap", overflow:"hidden", textOverflow:"ellipsis" }}>{v}</div>
+            <div key={v} style={{ fontFamily:"var(--font-display)", fontSize:20, fontWeight:500, color:tone, lineHeight:1, fontVariantNumeric:"tabular-nums", whiteSpace:"nowrap", overflow:"hidden", textOverflow:"ellipsis", animation:"dashpv-pop 0.3s ease" }}>{v}</div>
             <span style={{ fontSize:10, color:t.text3, fontFamily:"var(--font-mono)" }}>{hint}</span>
           </div>
         ))}
@@ -257,21 +326,47 @@ function DashPreview({ t }: { t:Theme }) {
       {/* Charts */}
       <div className="dash-chart-row" style={{ display:"flex", borderBottom:`1px solid ${t.border}`, flexWrap:"wrap", flex:1, minHeight:0 }}>
         <MiniBars t={t} />
-        <MiniDonut t={t} />
+        <MiniDonut t={t} monthly={monthly} />
       </div>
       {/* Table */}
-      <div style={{ overflowX:"auto", flexShrink:0 }}>
-        <div style={{ display:"grid", gridTemplateColumns:"1.8fr 1.5fr 1fr 0.8fr", padding:"9px 18px", borderBottom:`1px solid ${t.border}`, minWidth:320 }}>
-          {["Service","Category","Amount","Renews"].map(h => <span key={h} style={{ fontSize: 11, color:t.text3, letterSpacing: 0, fontFamily:"var(--font-mono)" }}>{h}</span>)}
+      <div style={{ flexShrink:0 }}>
+        <div style={{ display:"grid", gridTemplateColumns:"1.8fr 1.5fr 1fr 0.9fr", alignItems:"center", padding:"9px 18px", borderBottom:`1px solid ${t.border}` }}>
+          {sortHead("name", "Service")}
+          <span style={{ fontSize:11, color:t.text3, fontFamily:"var(--font-mono)" }}>Category</span>
+          {sortHead("amount", "Amount")}
+          {sortHead("due", "Renews")}
         </div>
-        {rows.map((row,i) => (
-          <div key={i} style={{ display:"grid", gridTemplateColumns:"1.8fr 1.5fr 1fr 0.8fr", padding:"12px 20px", borderBottom:i<rows.length-1?`1px solid ${t.border}`:"none", minWidth:320 }}>
-            <span style={{ fontSize:13, color:t.text, fontFamily:"var(--font-display)" }}>{row.name}</span>
-            <span style={{ fontSize: 13, color:t.text2, fontFamily:"var(--font-display)" }}>{row.cat}</span>
-            <span style={{ fontSize:13, color:t.text, fontFamily:"var(--font-mono)", fontVariantNumeric:"tabular-nums" }}>{row.amt}</span>
-            <span style={{ fontSize: 12, fontFamily:"var(--font-mono)", color:row.warn?t.amber:t.greenInk }}>in {row.due}</span>
-          </div>
-        ))}
+        <div className="dashpv-scroll" style={{ maxHeight:180, overflowY:"auto" }}>
+          {sorted.map((row,i) => {
+            const off = isPaused(row.id);
+            return (
+              <button key={row.id} type="button" aria-pressed={!off} title={off ? "Resume subscription" : "Pause subscription"}
+                aria-label={`${row.name}, $${row.amt.toFixed(2)}, ${off ? "paused" : `renews in ${row.due} days`}. ${off ? "Resume" : "Pause"} subscription.`}
+                onClick={()=>toggle(row.id)}
+                onMouseEnter={e=>{ (e.currentTarget as HTMLElement).style.background=t.surface2; }}
+                onMouseLeave={e=>{ (e.currentTarget as HTMLElement).style.background="transparent"; }}
+                style={{ display:"grid", gridTemplateColumns:"1.8fr 1.5fr 1fr 0.9fr", alignItems:"center", width:"100%", padding:"11px 18px", border:"none", borderBottom:i<sorted.length-1?`1px solid ${t.border}`:"none", background:"transparent", cursor:"pointer", textAlign:"left", opacity: off ? 0.55 : 1, transition:"background-color 0.15s ease, opacity 0.2s ease", animation:`dashpv-in 0.45s ${0.35 + i*0.03}s cubic-bezier(.22,1,.36,1) both` }}>
+                <span style={{ fontSize:13, color:t.text, fontFamily:"var(--font-display)", textDecoration: off ? "line-through" : "none", whiteSpace:"nowrap", overflow:"hidden", textOverflow:"ellipsis" }}>{row.name}</span>
+                <span style={{ fontSize:13, color:t.text2, fontFamily:"var(--font-display)", whiteSpace:"nowrap", overflow:"hidden", textOverflow:"ellipsis" }}>{row.cat}</span>
+                <span style={{ fontSize:13, color:t.text, fontFamily:"var(--font-mono)", fontVariantNumeric:"tabular-nums" }}>${row.amt.toFixed(2)}</span>
+                <span style={{ fontSize:12, fontFamily:"var(--font-mono)", color: off ? t.text3 : row.due <= 3 ? t.amber : t.greenInk }}>
+                  {off ? "paused" : `in ${row.due}d`}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+        <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", gap:12, padding:"8px 18px", borderTop:`1px solid ${t.border}`, minHeight:36, animation:"dashpv-in 0.5s 0.6s cubic-bezier(.22,1,.36,1) both" }}>
+          <span style={{ fontSize:10.5, color:t.text3, fontFamily:"var(--font-mono)" }}>
+            {paused.length ? `${paused.length} paused · click a row to resume` : "Click a row to pause a subscription"}
+          </span>
+          {paused.length > 0 && (
+            <button type="button" onClick={()=>setPaused([])}
+              style={{ fontSize:10.5, color:t.greenInk, fontFamily:"var(--font-mono)", border:`1px solid ${t.greenBorder}`, background:t.greenDim, borderRadius:999, padding:"2px 9px", cursor:"pointer" }}>
+              Reset
+            </button>
+          )}
+        </div>
       </div>
     </div>
   );
@@ -316,14 +411,14 @@ function VaultPreview({ t }: { t:Theme }) {
 }
 
 // ─── Feature card ─────────────────────────────────────────────────────────────
-function FeatCard({ Icon, title, desc, tag, t }: { Icon:React.ElementType; title:string; desc:string; tag?:string; t:Theme }) {
+function FeatCard({ Icon, title, desc, tag, color, t }: { Icon:React.ElementType; title:string; desc:string; tag?:string; color:string; t:Theme }) {
   return (
     <div style={{ background:t.bg, padding:"28px 24px", position:"relative", transition:"background-color 0.15s ease" }}
       onMouseEnter={e=>{ (e.currentTarget as HTMLElement).style.background=t.surface2; }}
       onMouseLeave={e=>{ (e.currentTarget as HTMLElement).style.background=t.bg; }}>
       {tag && <span style={{ position:"absolute", top:24, right:24, fontSize:12, color: t.text3, fontFamily:"var(--font-display)" }}>{tag}</span>}
       <span style={{ display:"flex", width:20, height:20, alignItems:"center", justifyContent:"center", marginBottom:20 }}>
-        <Icon size={16} strokeWidth={1.5} color={t.text2} />
+        <Icon size={16} strokeWidth={1.5} className={color} />
       </span>
       <h3 style={{ fontFamily:"var(--font-display)", fontSize:16, fontWeight:500, color:t.text, marginBottom:8 }}>{title}</h3>
       <p style={{ fontSize:13, color:t.text2, lineHeight:1.6, fontFamily:"var(--font-display)" }}>{desc}</p>
@@ -333,23 +428,23 @@ function FeatCard({ Icon, title, desc, tag, t }: { Icon:React.ElementType; title
 
 // ─── Why Subsight cards ───────────────────────────────────────────────────────
 const WHY_ITEMS = [
-  { icon: Lock,       title: "You own your data",         desc: "Your Supabase, no vendor lock-in, no data harvesting, full control." },
-  { icon: Sparkles,   title: "AI auto-fill",              desc: "Auto-fill adds price, category and billing cycle from a name." },
-  { icon: ToggleLeft, title: "Simulate before you cut",   desc: "Toggle subscriptions off to see exact budget impact before cancelling." },
-  { icon: Shield,     title: "Open source & auditable",   desc: "MIT licensed, public code, no black boxes, tracking, or surprises." },
-  { icon: Bell,       title: "Renewal reminders",         desc: "Get email reminders days before every charge, on your schedule." },
-  { icon: Globe,      title: "Self-host anywhere",        desc: "Deploy anywhere with one command: Vercel, Railway, fly.io or VPS." },
+  { icon: Lock,       color: "text-icon-teal", title: "You own your data",         desc: "Your Supabase, no vendor lock-in, no data harvesting, full control." },
+  { icon: Sparkles,   color: "text-icon-amber", title: "AI auto-fill",              desc: "Auto-fill adds price, category and billing cycle from a name." },
+  { icon: ToggleLeft, color: "text-icon-sky", title: "Simulate before you cut",   desc: "Toggle subscriptions off to see exact budget impact before cancelling." },
+  { icon: Shield,     color: "text-icon-green", title: "Open source & auditable",   desc: "MIT licensed, public code, no black boxes, tracking, or surprises." },
+  { icon: Bell,       color: "text-icon-orange", title: "Renewal reminders",         desc: "Get email reminders days before every charge, on your schedule." },
+  { icon: Globe,      color: "text-icon-blue", title: "Self-host anywhere",        desc: "Deploy anywhere with one command: Vercel, Railway, fly.io or VPS." },
 ] as const;
-function WhyCard({ icon: Icon, title, desc, t }: { icon: React.ElementType; title: string; desc: string; t: Theme }) {
+function WhyCard({ icon: Icon, color, title, desc, t }: { icon: React.ElementType; color: string; title: string; desc: string; t: Theme }) {
   return (
-    <div style={{ background:t.surface, border:`1px solid ${t.border}`, borderRadius:14, padding:"24px 24px", transition: "background-color 0.15s ease" }}
-      onMouseEnter={e=>{ (e.currentTarget as HTMLElement).style.background=t.surface2; }}
-      onMouseLeave={e=>{ (e.currentTarget as HTMLElement).style.background=t.surface; }}>
-      <span style={{ display:"flex", width:20, height:20, alignItems:"center", justifyContent:"center", marginBottom:20 }}>
-        <Icon size={16} strokeWidth={1.5} color={t.text2} />
+    <div style={{ height:"100%", display:"flex", flexDirection:"column", background:t.bg, border:`1px solid ${t.border}`, borderRadius:16, padding:"26px 24px", transition:"background-color 0.15s ease, border-color 0.15s ease, transform 0.15s ease" }}
+      onMouseEnter={e=>{ const el=e.currentTarget as HTMLElement; el.style.background=t.surface2; el.style.borderColor=t.border2; el.style.transform="translateY(-2px)"; }}
+      onMouseLeave={e=>{ const el=e.currentTarget as HTMLElement; el.style.background=t.bg; el.style.borderColor=t.border; el.style.transform="translateY(0)"; }}>
+      <span style={{ width:38, height:38, borderRadius:10, background:t.surface, border:`1px solid ${t.border}`, display:"flex", alignItems:"center", justifyContent:"center", marginBottom:18, flexShrink:0 }}>
+        <Icon size={17} strokeWidth={1.5} className={color} />
       </span>
-      <h3 style={{ fontFamily:"var(--font-display)", fontSize:16, fontWeight:500, color:t.text, marginBottom:8 }}>{title}</h3>
-      <p style={{ fontSize:13, color:t.text2, lineHeight:1.6, fontFamily:"var(--font-display)" }}>{desc}</p>
+      <h3 style={{ fontFamily:"var(--font-display)", fontSize:15.5, fontWeight:500, color:t.text, marginBottom:8 }}>{title}</h3>
+      <p style={{ fontSize:13, color:t.text2, lineHeight:1.65, fontFamily:"var(--font-display)", margin:0 }}>{desc}</p>
     </div>
   );
 }
@@ -375,6 +470,18 @@ function FAQItem({ q, a, t, idx }: { q:string; a:string; t:Theme; idx:number }) 
 }
 
 // ─── MAIN ─────────────────────────────────────────────────────────────────────
+function useReducedMotion() {
+  const [reduced, setReduced] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    setReduced(mq.matches);
+    const onChange = (e: MediaQueryListEvent) => setReduced(e.matches);
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, []);
+  return reduced;
+}
+
 export default function LandingPage() {
   const [themeKey, setThemeKey] = useState<ThemeKey>("light");
   const [scrolled, setScrolled] = useState(false);
@@ -382,6 +489,7 @@ export default function LandingPage() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [themeReady, setThemeReady] = useState(false);
   const t = themeKey === "dark" ? DARK : LIGHT;
+  const reducedMotion = useReducedMotion();
 
   useEffect(() => {
     const stored = localStorage.getItem("subsight-theme");
@@ -407,7 +515,7 @@ export default function LandingPage() {
 
   const toggle = useCallback(() => setThemeKey(p => p==="dark" ? "light" : "dark"), []);
 
-  const btnPrimary: React.CSSProperties = { background:t.green, color:"#fff", border:"none", borderRadius:8, padding:"12px 24px", fontSize:14, fontWeight: 500, fontFamily:"var(--font-display)", cursor:"pointer", textDecoration:"none", display:"inline-flex", alignItems:"center", gap:8, transition:"background-color 0.15s ease" };
+  const btnPrimary: React.CSSProperties = { background:t.green, color:"#0a0a0a", border:"none", borderRadius:8, padding:"12px 24px", fontSize:14, fontWeight: 500, fontFamily:"var(--font-display)", cursor:"pointer", textDecoration:"none", display:"inline-flex", alignItems:"center", gap:8, transition:"background-color 0.15s ease" };
   const btnGhost:   React.CSSProperties = { background:t.surface, color:t.text, border:`1px solid ${t.border2}`, borderRadius:8, padding:"12px 24px", fontSize:14, fontFamily:"var(--font-display)", fontWeight: 500, cursor:"pointer", textDecoration:"none", display:"inline-flex", alignItems:"center", gap:8, transition:"border-color 0.15s ease, color 0.15s ease" };
 
   return (
@@ -419,22 +527,19 @@ export default function LandingPage() {
         a{color:inherit;text-decoration:none}
         .nav-wrap .brand-mark{filter:none!important}
 
-        .nav-desktop{display:flex!important}
         .nav-menu-btn{display:none}
         .hero-preview-mobile{display:none}
         @media(max-width:900px){.feat-grid{grid-template-columns:repeat(3,1fr)!important}.hero-grid{grid-template-columns:1fr!important;gap:32px!important}.story-grid{grid-template-columns:1fr!important;gap:32px!important}.story-reverse{flex-direction:column!important}}
          @media(max-width:820px){.steps-grid{grid-template-columns:1fr!important}.vault-spotlight{grid-template-columns:1fr!important;gap:32px!important}}
         @media(max-width:768px){
-          .nav-desktop{display:none!important}
           .nav-menu-btn{display:flex!important}
           .nav-cta{display:none!important}
           .feat-grid{grid-template-columns:repeat(2,1fr)!important}
-          .hero-brand{display:none!important}
-          .nav-wrap{display:flex!important;justify-content:space-between!important;align-items:center!important;padding:0 16px!important;grid-template-columns:unset!important}
+          .nav-wrap{padding:0 16px!important}
           .stats-grid{grid-template-columns:repeat(2,1fr)!important}
                     .cta-inner{flex-direction:column!important;align-items:stretch!important;text-align:center!important}
           .cta-btns{justify-content:center!important}
-          .footer-main{padding:56px 20px 28px!important}
+          .footer-main{padding:56px 20px 0!important}
           .footer-grid{grid-template-columns:1fr 1fr!important;gap:28px 20px!important;margin-bottom:32px!important}
           .footer-col{border-top:1px solid var(--border);padding-top:16px}
           .section-pad{padding:80px 20px!important}
@@ -463,34 +568,24 @@ export default function LandingPage() {
           .add-inner-grid{grid-template-columns:1fr!important}
         }
         @media(max-width:400px){
+          .cal-row{padding:10px 12px!important;gap:10px!important}
+          .cal-amt-sub{display:none!important}
           .footer-grid{gap:20px 12px!important}
           .footer-col a{font-size:12px!important}
+        }
+        @media (prefers-reduced-motion: reduce){
+          *,*::before,*::after{animation-duration:0.01ms!important;animation-iteration-count:1!important;transition-duration:0.01ms!important;scroll-behavior:auto!important}
         }
       `}</style>
 
       {/* ═══ NAV ════════════════════════════════════════════════════════════════ */}
-      <nav className="nav-wrap" style={{ position:"fixed", top:0, left:0, right:0, zIndex:100, display:"grid", gridTemplateColumns:"1fr auto 1fr", alignItems:"center", padding:"0 40px", height:68, background: pastHero ? t.bg : (themeKey==="dark" ? "rgba(10,10,10,0.32)" : "rgba(255,255,255,0.32)"), backdropFilter: pastHero ? "none" : "blur(14px)", WebkitBackdropFilter: pastHero ? "none" : "blur(14px)", borderBottom: pastHero ? `1px solid ${t.border}` : (themeKey==="dark" ? "1px solid rgba(255,255,255,0.08)" : "1px solid rgba(0,0,0,0.06)"), transition: "background-color 0.25s ease, border-color 0.25s ease, backdrop-filter 0.25s ease" }}>
+      <nav className="nav-wrap" style={{ position:"fixed", top:0, left:0, right:0, zIndex:100, display:"flex", justifyContent:"space-between", alignItems:"center", padding:"0 40px", height:68, background: pastHero ? t.bg : (themeKey==="dark" ? "rgba(10,10,10,0.32)" : "rgba(255,255,255,0.32)"), backdropFilter: pastHero ? "none" : "blur(14px)", WebkitBackdropFilter: pastHero ? "none" : "blur(14px)", borderBottom: pastHero ? `1px solid ${t.border}` : (themeKey==="dark" ? "1px solid rgba(255,255,255,0.08)" : "1px solid rgba(0,0,0,0.06)"), transition: "background-color 0.25s ease, border-color 0.25s ease, backdrop-filter 0.25s ease" }}>
 
         {/* Logo */}
         <Link href="/" style={{ display:"flex", alignItems:"center", gap:10, textDecoration:"none", flexShrink:0 }}>
-          <Image src="/Subsight.png" className="brand-mark" alt="Subsight" width={32} height={32} style={{ borderRadius:9, flexShrink:0, display:"block" }} />
+          <Image src="/images/logo.png" className="brand-mark" alt="Subsight" width={32} height={32} style={{ borderRadius:9, flexShrink:0, display:"block" }} />
           <span style={{ fontFamily:"var(--font-display)", fontSize:18, fontWeight: 500, color:t.text, letterSpacing: 0 }}>Subsight</span>
         </Link>
-
-        {/* Center nav links */}
-        <div className="nav-desktop" style={{ display:"flex", alignItems:"center", gap:6 }}>
-          {[
-            { id:"features", label:"Features" },
-            { id:"compare", label:"Compare" },
-            { id:"faq", label:"FAQ" },
-          ].map(link => (
-            <a key={link.id} href={`#${link.id}`}
-              style={{ fontSize:13, color:t.text2, fontFamily:"var(--font-display)", fontWeight:500, padding:"7px 16px", borderRadius:8, transition:"color 0.2s, background 0.2s", whiteSpace:"nowrap", textDecoration:"none" }}
-              onMouseEnter={e=>{ (e.currentTarget as HTMLElement).style.color=t.text; (e.currentTarget as HTMLElement).style.background=t.surface2; }}
-              onMouseLeave={e=>{ (e.currentTarget as HTMLElement).style.color=t.text2; (e.currentTarget as HTMLElement).style.background="transparent"; }}
-            >{link.label}</a>
-          ))}
-        </div>
 
         {/* Right actions */}
         <div style={{ display:"flex", alignItems:"center", gap:8, flexShrink:0, justifyContent:"flex-end" }}>
@@ -541,6 +636,7 @@ export default function LandingPage() {
 
       {/* ═══ HERO ═══════════════════════════════════════════════════════════════ */}
       <section className="section-pad hero-section" style={{ minHeight:"100vh", display:"flex", alignItems:"center", padding:"120px 24px 80px", background:"transparent", overflow:"hidden", position:"relative" }}>
+        {!reducedMotion && (
         <LetterGlitch
           glitchColors={undefined}
           baseColor={undefined}
@@ -553,45 +649,42 @@ export default function LandingPage() {
           interactive={true}
           style={{ position:"absolute", inset:0, zIndex:0 }}
         />
-        {[
-          { Icon: SiFigma,   left: "4%",  top: "14%" },
-          { Icon: SiNetflix, left: "7%",  top: "36%" },
-          { Icon: SiSpotify, left: "12%", top: "22%" },
-          { Icon: SiApple,   right: "5%", top: "12%" },
-          { Icon: SiVercel,  right: "8%", top: "34%" },
-          { Icon: SiStripe,  right: "3%", top: "54%" },
-          { Icon: SiYoutube, right: "11%", top: "20%" },
-        ].map(({ Icon, left, right, top }, i) => (
-          <div key={i} className="hero-brand" style={{ position:"absolute", left, right, top, width:42, height:42, borderRadius:"50%", border:`1px solid ${t.border2}`, background:t.surface, display:"flex", alignItems:"center", justifyContent:"center", zIndex:0, opacity:0.75, transition:"opacity 0.2s ease, border-color 0.2s ease, background-color 0.2s ease" }}
-            onMouseEnter={e=>{ (e.currentTarget as HTMLElement).style.opacity="1"; (e.currentTarget as HTMLElement).style.borderColor=t.border2; (e.currentTarget as HTMLElement).style.background=t.surface2; }}
-            onMouseLeave={e=>{ (e.currentTarget as HTMLElement).style.opacity="0.75"; (e.currentTarget as HTMLElement).style.borderColor=t.border2; (e.currentTarget as HTMLElement).style.background=t.surface; }}>
-            <Icon size={17} color={t.text2} />
-          </div>
-        ))}
+        )}
         <div style={{ maxWidth:1200, margin:"0 auto", width:"100%", position:"relative", zIndex:1 }}>
           <div className="hero-grid" style={{ display:"grid", gridTemplateColumns:"1fr", gap:48, alignItems:"center" }}>
             <div style={{ minWidth:0, textAlign:"center" }}>
-              <div style={{ display:"inline-flex", alignItems:"center", gap:8, padding:"6px 14px", borderRadius:999, border:`1px solid ${t.border2}`, background:t.surface, marginBottom:24 }}>
-                <Sparkles size={12} strokeWidth={1.5} color={t.greenInk} />
-                <span style={{ fontSize:12, color:t.text2, fontFamily:"var(--font-display)", fontWeight:500 }}>Open source · Free forever</span>
+              <div style={{ display:"inline-flex", alignItems:"center", gap:8, border:`1px solid ${t.border}`, background:t.surface, borderRadius:999, padding:"4px 12px 4px 5px", marginBottom:22 }}>
+                <span style={{ fontSize:10, fontWeight:500, letterSpacing:"0.04em", color:t.greenInk, background:t.greenDim, border:`1px solid ${t.greenBorder}`, borderRadius:999, padding:"3px 8px", fontFamily:"var(--font-mono)" }}>OPEN SOURCE</span>
+                <span style={{ fontSize:12, color:t.text2, fontFamily:"var(--font-display)" }}>MIT licensed, self-hostable</span>
               </div>
-              <h1 style={{ fontFamily:"var(--font-display)", fontSize:"clamp(32px,4.5vw,52px)", fontWeight:500, lineHeight:1.1, color:t.text, maxWidth:560, margin:"0 auto" }}>
-                Every subscription and personal expense in one clear view
+              <h1 style={{ fontFamily:"var(--font-display)", fontSize:"clamp(34px,5vw,56px)", fontWeight:500, lineHeight:1.06, letterSpacing:"-0.02em", color:t.text, maxWidth:640, margin:"0 auto" }}>
+                Every recurring charge, in <span style={{ color:t.greenInk }}>one clear view</span>
               </h1>
-              <p style={{ marginTop:24, fontSize:16, color:t.text2, maxWidth:440, lineHeight:1.6, fontFamily:"var(--font-display)", marginLeft:"auto", marginRight:"auto" }}>
-                Subsight tracks recurring charges and keeps personal spending in a private vault. Budgets, analytics and renewal reminders included.
+              <p style={{ marginTop:20, fontSize:16, color:t.text2, maxWidth:480, lineHeight:1.65, fontFamily:"var(--font-display)", marginLeft:"auto", marginRight:"auto" }}>
+                Track subscriptions and renewals, keep personal spending in a private vault, and compare software before you subscribe.
               </p>
-              <div className="cta-btns" style={{ display:"flex", gap:12, marginTop:32, flexWrap:"wrap", justifyContent:"center" }}>
-                <Link href="/sign-up" style={btnPrimary}>
+              <div className="cta-btns" style={{ display:"flex", gap:12, marginTop:30, flexWrap:"wrap", justifyContent:"center" }}>
+                <Link href="/sign-up" style={btnPrimary}
+                  onMouseEnter={e=>{ const el=e.currentTarget as HTMLElement; el.style.background=t.green2; el.style.transform="translateY(-1px)"; }}
+                  onMouseLeave={e=>{ const el=e.currentTarget as HTMLElement; el.style.background=t.green; el.style.transform="translateY(0)"; }}>
                   <ArrowRight size={16} strokeWidth={1.5} /> Create free account
                 </Link>
-                <a href="#features" style={btnGhost}>
+                <a href="#features" style={btnGhost}
+                  onMouseEnter={e=>{ const el=e.currentTarget as HTMLElement; el.style.borderColor=t.green; el.style.color=t.greenInk; }}
+                  onMouseLeave={e=>{ const el=e.currentTarget as HTMLElement; el.style.borderColor=t.border2; el.style.color=t.text; }}>
                   <LayoutDashboard size={16} strokeWidth={1.5} /> See how it works
                 </a>
               </div>
-              <div style={{ display:"flex", gap:24, marginTop:24, color:t.text3, fontSize:12, flexWrap:"wrap", justifyContent:"center" }}>
-                <span style={{ display:"inline-flex", alignItems:"center", gap:8 }}><GitBranch size={16} strokeWidth={1.5} /> Open source</span>
-                <span style={{ display:"inline-flex", alignItems:"center", gap:8 }}><Shield size={16} strokeWidth={1.5} /> No card required</span>
+              <div style={{ display:"flex", gap:18, marginTop:22, color:t.text3, fontSize:11.5, fontFamily:"var(--font-mono)", flexWrap:"wrap", justifyContent:"center", alignItems:"center" }}>
+                {[
+                  { Icon: Check,    label: "No card required" },
+                  { Icon: GitBranch,label: "Open source" },
+                  { Icon: Lock,     label: "Private by design" },
+                ].map(({ Icon, label }) => (
+                  <span key={label} style={{ display:"inline-flex", alignItems:"center", gap:7 }}>
+                    <Icon size={13} strokeWidth={1.5} color={t.greenInk} aria-hidden="true" /> {label}
+                  </span>
+                ))}
               </div>
             </div>
             <div className="hero-preview-desktop" style={{ width:"100%", maxWidth:960, margin:"24px auto 0", position:"relative" }}>
@@ -613,9 +706,6 @@ export default function LandingPage() {
       </section>
 
 
-      {/* ═══ TICKER ════════════════════════════════════════════════════════════ */}
-      <Ticker t={t} />
-
       {/* ═══ FEATURES ══════════════════════════════════════════════════════════ */}
       <section id="features" className="section-pad" style={{ padding:"100px 24px" }}>
         <div style={{ maxWidth:1080, margin:"0 auto" }}>
@@ -625,22 +715,22 @@ export default function LandingPage() {
           </Reveal>
           <div className="feat-grid" style={{ display:"grid", gridTemplateColumns:"repeat(3,1fr)", gap:"1px", background:t.border, border:`1px solid ${t.border}`, borderRadius:14, overflow:"hidden", marginTop:52 }}>
             {[
-              { Icon:LayoutDashboard, title:"Live dashboard",         desc:"Monthly spend, active subscriptions and category breakdowns on one screen.",           tag:"Core" },
-              { Icon:Sparkles,        title:"AI auto-fill",            desc:"Type a service name. The app fills in price, billing cycle and category.",                tag:"AI" },
-              { Icon:ToggleLeft,      title:"Simulation mode",         desc:"Toggle subscriptions on or off to see the effect on your monthly budget." },
-              { Icon:Download,        title:"Export",                  desc:"Export the full list to JSON, CSV or PDF in one step." },
-              { Icon:Search,          title:"Search and filter",       desc:"Find a subscription by name, category, status or renewal date." },
-              { Icon:Shield,          title:"Your data",               desc:"Runs on your own Supabase instance. Export or delete everything at any time." },
-              { Icon:Wallet,          title:"Private expense vault",   desc:"Record personal purchases in a space separate from your subscriptions." },
-              { Icon:Target,          title:"Vault budget",            desc:"Set a monthly budget, then see category breakdowns and six-month trends." },
-              { Icon:ListTree,        title:"Grouped navigation",      desc:"Overview, Manage and Account groups keep every tool one click away." },
+              { Icon:LayoutDashboard, title:"Live dashboard",         desc:"Monthly spend, active subscriptions and category breakdowns on one screen.",           tag:"Core", color:"text-icon-blue" },
+              { Icon:Sparkles,        title:"AI auto-fill",            desc:"Type a service name. The app fills in price, billing cycle and category.",                tag:"AI", color:"text-icon-amber" },
+              { Icon:ToggleLeft,      title:"Simulation mode",         desc:"Toggle subscriptions on or off to see the effect on your monthly budget.", color:"text-icon-teal" },
+              { Icon:Download,        title:"Export",                  desc:"Export the full list to JSON, CSV, PDF or ICS in one step.", color:"text-icon-green" },
+              { Icon:Search,          title:"Search and filter",       desc:"Find a subscription by name, category, status or renewal date.", color:"text-icon-sky" },
+              { Icon:Shield,          title:"Your data",               desc:"Runs on your own Supabase instance. Export or delete everything at any time.", color:"text-icon-orange" },
+              { Icon:Wallet,          title:"Private expense vault",   desc:"Record personal purchases in a space separate from your subscriptions.", color:"text-icon-pink" },
+              { Icon:Target,          title:"Vault budget",            desc:"Set a monthly budget, then see category breakdowns and six-month trends.", color:"text-icon-amber" },
+              { Icon:ListTree,        title:"Software catalog",       desc:"Search tools imported from open sources, compare them side by side, and add one to your subscriptions.", color:"text-icon-teal" },
             ].map(f => <FeatCard key={f.title} t={t} {...f} />)}
           </div>
           <Reveal delay={100}>
             <div style={{ display:"flex", alignItems:"center", justifyContent:"center", gap:28, marginTop:40, flexWrap:"wrap" }}>
-              {[{ icon:Lock,label:"Encrypted in transit" },{ icon:Globe,label:"Self-hostable" },{ icon:Sparkles,label:"AI spending insights" },{ icon:RefreshCw,label:"Open source, MIT" },{ icon:ArrowUpRight,label:"Hosted on Vercel" }].map(({ icon:Icon,label }) => (
+              {[{ icon:Lock,label:"Encrypted in transit",color:"text-icon-teal" },{ icon:Globe,label:"Self-hostable",color:"text-icon-blue" },{ icon:Sparkles,label:"AI spending insights",color:"text-icon-amber" },{ icon:RefreshCw,label:"Open source, MIT",color:"text-icon-green" },{ icon:ArrowUpRight,label:"Hosted on Vercel",color:"text-icon-sky" }].map(({ icon:Icon,label,color }) => (
                 <div key={label} style={{ display:"flex", alignItems:"center", gap:8, color:t.text2 }}>
-                  <Icon size={16} strokeWidth={1.5} color={t.text3} />
+                  <Icon size={16} strokeWidth={1.5} className={color} />
                   <span style={{ fontSize:12, fontFamily:"var(--font-display)" }}>{label}</span>
                 </div>
               ))}
@@ -651,6 +741,67 @@ export default function LandingPage() {
 
 
       {/* ═══ ONE LEDGER ═════════════════════════════════════════════════════════ */}
+      {/* ═══ SOFTWARE CATALOG ═════════════════════════════════════════════════ */}
+      <section id="compare" className="section-pad" style={{ padding:"100px 24px", background:t.surface }}>
+        <div style={{ maxWidth:1080, margin:"0 auto" }}>
+          <div className="story-grid" style={{ display:"grid", gridTemplateColumns:"minmax(0,1fr) minmax(0,1fr)", gap:56, alignItems:"center" }}>
+            <div style={{ minWidth:0 }}>
+              <Label text="Software catalog" t={t} />
+              <h2 style={{ fontFamily:"var(--font-display)", fontSize:"clamp(28px,4vw,44px)", color:t.text, lineHeight:1.1 }}>
+                Compare software before you subscribe
+              </h2>
+              <p style={{ fontSize:14, color:t.text2, marginTop:14, lineHeight:1.78, fontFamily:"var(--font-display)" }}>
+                Search a catalog built from open sources. See a price only when it is verified, plus real user ratings,
+                GitHub stars and plan options. Each row names its winner and the rule behind it.
+              </p>
+              <div style={{ display:"flex", flexDirection:"column", gap:10, marginTop:22 }}>
+                {["Official links, never look-alikes", "No verified price means no price shown", "Add a tool straight to your subscriptions"].map((line) => (
+                  <div key={line} style={{ display:"flex", alignItems:"center", gap:9 }}>
+                    <span style={{ width:18, height:18, borderRadius:"50%", background:t.greenDim, border:`1px solid ${t.greenBorder}`, display:"flex", alignItems:"center", justifyContent:"center", flexShrink:0 }}>
+                      <Check size={10} color={t.greenInk} />
+                    </span>
+                    <span style={{ fontSize:12.5, color:t.text2, fontFamily:"var(--font-display)" }}>{line}</span>
+                  </div>
+                ))}
+              </div>
+              <Link href="/sign-up" style={{ ...btnPrimary, marginTop:26 }}>
+                Open the catalog <ArrowRight size={15} strokeWidth={1.5} />
+              </Link>
+            </div>
+
+            <div style={{ minWidth:0, border:`1px solid ${t.border}`, background:t.bg, borderRadius:14, padding:16 }}>
+              <div style={{ display:"flex", alignItems:"center", gap:8, border:`1px solid ${t.border}`, borderRadius:8, padding:"9px 11px", color:t.text3 }}>
+                <Search size={14} strokeWidth={1.5} aria-hidden="true" />
+                <span style={{ fontSize:12.5, fontFamily:"var(--font-display)" }}>Search tools by name</span>
+              </div>
+              <div style={{ display:"flex", gap:6, flexWrap:"wrap", marginTop:10 }}>
+                {["All","Development","Design","AI","Finance"].map((c, i) => (
+                  <span key={c} style={{ fontSize:11, padding:"4px 9px", borderRadius:999, border:`1px solid ${i === 0 ? t.text : t.border}`, background:i === 0 ? t.text : "transparent", color:i === 0 ? t.bg : t.text2, fontFamily:"var(--font-display)" }}>
+                    {c}
+                  </span>
+                ))}
+              </div>
+              <div style={{ marginTop:14, border:`1px solid ${t.border}`, borderRadius:10, overflow:"hidden" }}>
+                {[
+                  { row:"Monthly price", rule:"Lowest verified price leads" },
+                  { row:"User rating", rule:"Needs 2 votes, highest leads" },
+                  { row:"GitHub stars", rule:"Highest public count leads" },
+                  { row:"Plan options", rule:"Most plans leads" },
+                ].map((item, i) => (
+                  <div key={item.row} style={{ display:"flex", justifyContent:"space-between", alignItems:"center", gap:12, padding:"11px 12px", borderTop:i ? `1px solid ${t.border}` : "none" }}>
+                    <span style={{ fontSize:12, color:t.text, fontWeight:500, fontFamily:"var(--font-display)" }}>{item.row}</span>
+                    <span style={{ fontSize:11.5, color:t.text3, textAlign:"right", fontFamily:"var(--font-display)" }}>{item.rule}</span>
+                  </div>
+                ))}
+              </div>
+              <p style={{ fontSize:11, color:t.text3, marginTop:10, lineHeight:1.6, fontFamily:"var(--font-display)" }}>
+                A row has a winner only when at least two tools have real data and there is no tie.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <section id="plan" className="section-pad" style={{ padding:"96px 24px", background:t.bg }}>
         <div style={{ maxWidth:1080, margin:"0 auto" }}>
           <div className="story-grid" style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:48, alignItems:"center" }}>
@@ -719,41 +870,39 @@ export default function LandingPage() {
               </p>
             </div>
           </Reveal>
-          <div className="story-grid" style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:32, alignItems:"stretch" }}>
+          <div className="story-grid cal-grid" style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:24, alignItems:"stretch" }}>
             <Reveal>
-              <div style={{ display:"flex", flexDirection:"column", gap:12, height:"100%" }}>
-                <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", marginBottom:4 }}>
+              <div style={{ display:"flex", flexDirection:"column", gap:10, height:"100%", background:t.surface, border:`1px solid ${t.border}`, borderRadius:16, padding:20 }}>
+                <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", marginBottom:2 }}>
                   <span style={{ fontSize:12, color:t.text3, fontFamily:"var(--font-mono)" }}>UPCOMING</span>
-                  <span style={{ fontSize:11, color:t.greenInk, fontFamily:"var(--font-mono)", border:`1px solid ${t.greenBorder}`, background:t.greenDim, borderRadius:999, padding:"3px 8px" }}>2 this month</span>
+                  <span style={{ fontSize:11, color:t.greenInk, fontFamily:"var(--font-mono)", border:`1px solid ${t.greenBorder}`, background:t.greenDim, borderRadius:999, padding:"3px 8px", whiteSpace:"nowrap" }}>{CAL_RENEWALS.length} renewals · Nov</span>
                 </div>
-                {[
-                  { d:"06", n:"AWS",      c:"Cloud",       a:"$43.20", Icon:Cloud },
-                  { d:"14", n:"Figma",    c:"Design",      a:"$15.00", Icon:Sparkles },
-                  { d:"21", n:"Notion",   c:"Productivity",a:"$16.00", Icon:FileText },
-                  { d:"28", n:"Netflix",  c:"Streaming",   a:"$15.99", Icon:Play },
-                ].map(e => (
-                  <div key={e.n} style={{ display:"flex", alignItems:"center", gap:14, border:`1px solid ${t.border}`, borderRadius:12, padding:"14px 16px", background:t.surface, transition:"border-color 0.15s ease, background-color 0.15s ease" }}
+                {CAL_RENEWALS.map(e => (
+                  <div key={e.name} className="cal-row" style={{ display:"flex", alignItems:"center", gap:12, border:`1px solid ${t.border}`, borderRadius:12, padding:"12px 14px", background:t.bg, transition:"border-color 0.15s ease, background-color 0.15s ease" }}
                     onMouseEnter={ev=>{ (ev.currentTarget as HTMLElement).style.borderColor=t.border2; (ev.currentTarget as HTMLElement).style.background=t.surface2; }}
-                    onMouseLeave={ev=>{ (ev.currentTarget as HTMLElement).style.borderColor=t.border; (ev.currentTarget as HTMLElement).style.background=t.surface; }}>
-                    <span style={{ width:40, height:40, borderRadius:10, background:t.greenDim, border:`1px solid ${t.greenBorder}`, display:"flex", flexDirection:"column", alignItems:"center", justifyContent:"center", flexShrink:0 }}>
-                      <e.Icon size={12} color={t.greenInk} />
-                      <span style={{ fontSize:11, color:t.greenInk, fontFamily:"var(--font-mono)" }}>{e.d}</span>
+                    onMouseLeave={ev=>{ (ev.currentTarget as HTMLElement).style.borderColor=t.border; (ev.currentTarget as HTMLElement).style.background=t.bg; }}>
+                    <span style={{ width:38, height:38, borderRadius:10, background: withAlpha(e.brand || t.text, "14"), border:`1px solid ${withAlpha(e.brand || t.text, "38")}`, display:"flex", alignItems:"center", justifyContent:"center", flexShrink:0 }}>
+                      <e.Icon size={18} color={e.brand || t.text} aria-hidden="true" />
                     </span>
                     <div style={{ flex:1, minWidth:0 }}>
-                      <div style={{ fontSize:14, color:t.text, fontFamily:"var(--font-display)", fontWeight:500 }}>{e.n}</div>
-                      <div style={{ fontSize:11, color:t.text3, fontFamily:"var(--font-display)" }}>{e.c}</div>
+                      <div style={{ fontSize:13.5, color:t.text, fontFamily:"var(--font-display)", fontWeight:500, whiteSpace:"nowrap", overflow:"hidden", textOverflow:"ellipsis" }}>{e.name}</div>
+                      <div style={{ fontSize:11, color:t.text3, fontFamily:"var(--font-display)", whiteSpace:"nowrap", overflow:"hidden", textOverflow:"ellipsis" }}>{e.cat} · Nov {String(e.day).padStart(2,"0")}</div>
                     </div>
-                    <span style={{ fontSize:13, color:t.text, fontFamily:"var(--font-mono)", fontVariantNumeric:"tabular-nums" }}>{e.a}</span>
+                    <div style={{ textAlign:"right", flexShrink:0 }}>
+                      <div style={{ fontSize:13, color:t.text, fontFamily:"var(--font-mono)", fontVariantNumeric:"tabular-nums" }}>{e.amt}</div>
+                      <div className="cal-amt-sub" style={{ fontSize:10, color:t.text3, fontFamily:"var(--font-mono)" }}>/ mo</div>
+                    </div>
                   </div>
                 ))}
-                <div style={{ display:"flex", alignItems:"center", gap:8, marginTop:"auto", paddingTop:20 }}>
-                  <span style={{ fontSize:11, color:t.text3, fontFamily:"var(--font-mono)", display:"inline-flex", alignItems:"center", gap:6 }}><Download size={13} /> Export the month as .ics</span>
+                <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", gap:12, marginTop:"auto", paddingTop:14, borderTop:`1px solid ${t.border}`, flexWrap:"wrap" }}>
+                  <span style={{ fontSize:11, color:t.text3, fontFamily:"var(--font-mono)", display:"inline-flex", alignItems:"center", gap:6 }}><Download size={13} aria-hidden="true" /> Export .ics</span>
+                  <span style={{ fontSize:11, color:t.text, fontFamily:"var(--font-mono)", fontVariantNumeric:"tabular-nums" }}>${CAL_TOTAL} / mo</span>
                 </div>
               </div>
             </Reveal>
             <Reveal delay={100}>
-              <div style={{ background:t.surface, border:`1px solid ${t.border}`, borderRadius:16, padding:20, width:"100%" }}>
-                <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", marginBottom:16 }}>
+              <div style={{ background:t.surface, border:`1px solid ${t.border}`, borderRadius:16, padding:20, width:"100%", height:"100%", display:"flex", flexDirection:"column" }}>
+                <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", marginBottom:14 }}>
                   <div style={{ fontSize:14, color:t.text, fontFamily:"var(--font-display)", fontWeight:500 }}>November 2026</div>
                   <div style={{ display:"flex", gap:6 }}>
                     {[<ChevronDown key="p" size={14} color={t.text3} style={{ transform:"rotate(90deg)" }} />,<ChevronDown key="n" size={14} color={t.text3} style={{ transform:"rotate(-90deg)" }} />].map((el,i) => (
@@ -762,19 +911,19 @@ export default function LandingPage() {
                   </div>
                 </div>
                 <div style={{ display:"grid", gridTemplateColumns:"repeat(7,1fr)", gap:4 }}>
-                  {["S","M","T","W","T","F","S"].map((d, i) => <div key={i} style={{ fontSize:10, color:t.text3, textAlign:"center", fontFamily:"var(--font-mono)" }}>{d}</div>)}
+                  {["S","M","T","W","T","F","S"].map((d, i) => <div key={i} style={{ fontSize:10, color:t.text3, textAlign:"center", fontFamily:"var(--font-mono)", paddingBottom:2 }}>{d}</div>)}
                   {Array.from({ length:30 }, (_, i) => i + 1).map((day) => {
-                    const ev = [{ d:6, n:"AWS" },{ d:14, n:"Figma" },{ d:21, n:"Notion" },{ d:28, n:"Netflix" }].find(x => x.d === day);
+                    const ev = CAL_RENEWALS.find(x => x.day === day);
                     return (
-                      <div key={day} title={ev ? `${ev.n} renews` : undefined}
-                        style={{ minHeight:42, border:`1px solid ${ev?t.greenBorder:t.border}`, borderRadius:6, padding:4, background:ev?t.greenDim:t.bg, display:"flex", flexDirection:"column", justifyContent:"space-between" }}>
-                        <span style={{ fontSize:11, color:ev?t.greenInk:t.text3, fontFamily:"var(--font-mono)" }}>{day}</span>
-                        {ev && <span style={{ fontSize:9.5, color:t.greenInk, fontFamily:"var(--font-display)", whiteSpace:"nowrap", overflow:"hidden", textOverflow:"ellipsis" }}>{ev.n}</span>}
+                      <div key={day} title={ev ? `${ev.name} renews` : undefined}
+                        style={{ aspectRatio:"1 / 1", minWidth:0, border:`1px solid ${ev?t.greenBorder:t.border}`, borderRadius:8, padding:"4px 5px", background:ev?t.greenDim:t.bg, display:"flex", flexDirection:"column", justifyContent:"space-between", overflow:"hidden" }}>
+                        <span style={{ fontSize:10.5, lineHeight:1, color:ev?t.greenInk:t.text3, fontFamily:"var(--font-mono)" }}>{day}</span>
+                        {ev && <ev.Icon size={11} color={ev.brand || t.greenInk} style={{ alignSelf:"flex-end" }} aria-hidden="true" />}
                       </div>
                     );
                   })}
                 </div>
-                <div style={{ display:"flex", alignItems:"center", gap:14, marginTop:16, paddingTop:14, borderTop:`1px solid ${t.border}`, flexWrap:"wrap" }}>
+                <div style={{ display:"flex", alignItems:"center", gap:14, marginTop:"auto", paddingTop:14, borderTop:`1px solid ${t.border}`, flexWrap:"wrap" }}>
                   <span style={{ display:"inline-flex", alignItems:"center", gap:6, fontSize:11, color:t.text3, fontFamily:"var(--font-display)" }}><span style={{ width:8, height:8, borderRadius:2, background:t.green }} /> Renewal</span>
                   <span style={{ display:"inline-flex", alignItems:"center", gap:6, fontSize:11, color:t.text3, fontFamily:"var(--font-display)" }}><span style={{ width:8, height:8, borderRadius:2, background:t.border }} /> No charge</span>
                 </div>
@@ -794,17 +943,17 @@ export default function LandingPage() {
           </p>
           <div className="export-grid" style={{ display:"grid", gridTemplateColumns:"repeat(2,1fr)", gap:12, marginTop:32 }}>
             {[
-              { Icon: FileJson, title: "JSON", desc: "Full backup of both ledgers", meta:".json" },
-              { Icon: FileSpreadsheet, title: "CSV", desc: "Spreadsheets for subscriptions and vault", meta:".csv" },
-              { Icon: FileText, title: "PDF", desc: "Written report with paginated tables", meta:".pdf" },
-              { Icon: Download, title: "ICS", desc: "Renewals in your calendar app", meta:".ics" },
-            ].map(({ Icon, title, desc, meta }) => (
+              { Icon: FileJson, title: "JSON", desc: "Full backup of both ledgers", meta:".json", color: "text-icon-blue" },
+              { Icon: FileSpreadsheet, title: "CSV", desc: "Spreadsheets for subscriptions and vault", meta:".csv", color: "text-icon-green" },
+              { Icon: FileText, title: "PDF", desc: "Written report with paginated tables", meta:".pdf", color: "text-icon-orange" },
+              { Icon: Download, title: "ICS", desc: "Renewals in your calendar app", meta:".ics", color: "text-icon-sky" },
+            ].map(({ Icon, title, desc, meta, color }) => (
               <div key={title}
                 onMouseEnter={e=>{ (e.currentTarget as HTMLElement).style.background=t.surface2; (e.currentTarget as HTMLElement).style.borderColor=t.border2; }}
                 onMouseLeave={e=>{ (e.currentTarget as HTMLElement).style.background=t.surface; (e.currentTarget as HTMLElement).style.borderColor=t.border; }}
                 style={{ background:t.surface, border:`1px solid ${t.border}`, borderRadius:14, padding:24, display:"flex", gap:16, transition:"background-color 0.15s ease, border-color 0.15s ease" }}>
                 <span style={{ width:40, height:40, borderRadius:10, background:t.bg, border:`1px solid ${t.border}`, display:"flex", alignItems:"center", justifyContent:"center", flexShrink:0 }}>
-                  <Icon size={18} strokeWidth={1.5} color={t.greenInk} />
+                  <Icon size={18} strokeWidth={1.5} className={color} />
                 </span>
                 <div style={{ minWidth:0 }}>
                   <div style={{ display:"flex", alignItems:"center", gap:8 }}>
@@ -820,19 +969,19 @@ export default function LandingPage() {
       </section>
 
       {/* ═══ WHY SUBSIGHT ═══════════════════════════════════════════════════════ */}
-      <section id="compare" className="section-pad" style={{ padding:"100px 24px", background:t.surface }}>
+      <section id="open-source" className="section-pad" style={{ padding:"100px 24px", background:t.surface }}>
         <div style={{ maxWidth:1080, margin:"0 auto" }}>
           <Reveal>
             <div style={{ textAlign:"center", maxWidth:620, margin:"0 auto" }}>
               <Label text="Why Subsight" t={t} />
               <h2 style={{ fontFamily:"var(--font-display)", fontSize:"clamp(28px,4vw,44px)", color:t.text, lineHeight:1.1 }}>Open source and under your control</h2>
-              <p style={{ fontSize:14, color:t.text2, marginTop:14, lineHeight:1.78, fontFamily:"var(--font-display)" }}>Other tools link to your bank and sell your data. Subsight gives you full control: open source, self-hostable, and privacy-first by design.</p>
+              <p style={{ fontSize:14, color:t.text2, marginTop:14, lineHeight:1.78, fontFamily:"var(--font-display)" }}>Subsight never asks for your bank login. It runs on your own Supabase project, is open source, and can be self-hosted. Your records stay yours.</p>
             </div>
           </Reveal>
           <div style={{ display:"grid", gridTemplateColumns:"repeat(3,1fr)", gap:16, marginTop:52 }} className="feat-grid">
             {WHY_ITEMS.map((item, i) => (
               <Reveal key={item.title} delay={i * 60}>
-                <WhyCard icon={item.icon} title={item.title} desc={item.desc} t={t} />
+                <WhyCard icon={item.icon} color={item.color} title={item.title} desc={item.desc} t={t} />
               </Reveal>
             ))}
           </div>
@@ -852,6 +1001,12 @@ export default function LandingPage() {
                   </div>
                 ))}
               </div>
+              <a href="https://github.com/MuhammadTanveerAbbas/Subsight-Tracker" target="_blank" rel="noopener"
+                style={{ display:"inline-flex", alignItems:"center", gap:8, fontSize:12.5, color:t.text, fontFamily:"var(--font-display)", fontWeight:500, border:`1px solid ${t.border2}`, borderRadius:8, padding:"9px 14px", background:t.surface, transition:"border-color 0.15s ease, color 0.15s ease", flexShrink:0 }}
+                onMouseEnter={e=>{ (e.currentTarget as HTMLElement).style.borderColor=t.green; (e.currentTarget as HTMLElement).style.color=t.greenInk; }}
+                onMouseLeave={e=>{ (e.currentTarget as HTMLElement).style.borderColor=t.border2; (e.currentTarget as HTMLElement).style.color=t.text; }}>
+                <GitBranch size={14} strokeWidth={1.5} aria-hidden="true" /> Star on GitHub <ArrowUpRight size={13} aria-hidden="true" />
+              </a>
             </div>
           </Reveal>
         </div>
@@ -864,14 +1019,9 @@ export default function LandingPage() {
           {/* Centered header */}
           <Reveal>
             <div style={{ textAlign:"center", marginBottom:56 }}>
-              <div style={{ display:"inline-flex", alignItems:"center", gap:8, padding:"6px 14px", borderRadius:999, border:`1px solid ${t.border2}`, background:t.surface, marginBottom:20 }}>
-                <Sparkles size={13} strokeWidth={1.5} color={t.greenInk} />
-                <span style={{ fontSize:12, color:t.text2, fontFamily:"var(--font-display)", fontWeight:500 }}>FAQ</span>
-              </div>
-              <h2 style={{ fontFamily:"var(--font-display)", fontSize:"clamp(30px,5vw,54px)", fontWeight:500, letterSpacing:0, color:t.text, lineHeight:1.06 }}>
+              <h2 style={{ fontFamily:"var(--font-display)", fontSize:"clamp(26px,3.4vw,40px)", fontWeight:500, letterSpacing:0, color:t.text, lineHeight:1.1 }}>
                 Questions and answers
               </h2>
-              <div style={{ width:32, height:2, background:t.green, margin:"20px auto 0" }} />
               <p style={{ fontSize:13.5, color:t.text2, maxWidth:480, margin:"16px auto 0", lineHeight:1.75, fontFamily:"var(--font-display)" }}>
                 Everything you need to know before you start tracking.
               </p>
@@ -885,12 +1035,12 @@ export default function LandingPage() {
           `}</style>
           {(() => {
             const faqs = [
-              ["Is Subsight really free?","Yes. Every feature is available to all users at no cost, no credit card, no usage caps, no locked features. The app is MIT-licensed and fully open source. If you self-host, you only pay for Supabase and Groq, both of which have generous free tiers."],
+              ["Is Subsight really free?","Yes. Every feature is available to all users at no cost, no credit card, no usage caps, no locked features. Subsight Pro is an optional $9/month supporter plan with a 7-day free trial and a Pro badge, and it does not unlock or lock any features. The app is MIT-licensed and fully open source. If you self-host, you only pay for Supabase and Groq, both of which have generous free tiers."],
 
               ["Where is my data stored?","In your own Supabase PostgreSQL database. Subsight never has direct access to your data. You own it completely and can export or delete it at any time."],
               ["Can it detect subscriptions from my bank?","Not currently. Subsight is manual and AI-assisted. You enter subscriptions yourself; the AI auto-fill fills in details like price and category once you type a service name."],
               ["Can I track personal expenses too?","Yes. The Vault is a private area for personal purchases and possessions. It has its own monthly budget, currency and analytics, and its records stay separate from your subscriptions."],
-              ["What export formats are supported?","JSON, CSV, and PDF. All three formats are available to all users for free."],
+              ["What export formats are supported?","JSON, CSV, PDF, and ICS. Subscriptions and vault items are included, and every format is available to all users for free."],
               ["Is there a mobile app?","Not yet web only, but the interface is fully responsive and works well on mobile browsers. A native app may come in the future."],
               ["Can I self-host on my own server?","Absolutely. Clone the GitHub repo, set up a Supabase project, add your environment variables, and deploy anywhere Next.js runs: Vercel, Railway, fly.io, or any VPS."],
               ["How do renewal reminders work?","Configure SMTP credentials via environment variables on your server, enable reminders on a subscription, and choose a lead time (1, 3, 7, or 14 days). A daily cron job checks and sends an email before each renewal date."],
@@ -939,16 +1089,16 @@ export default function LandingPage() {
       </section>
 
       {/* ═══ FOOTER ═════════════════════════════════════════════════════════════ */}
-      <footer className="footer-main" style={{ borderTop:`1px solid ${t.border}`, padding:"64px 24px 32px", background:t.surface }}>
+      <footer className="footer-main" style={{ borderTop:`1px solid ${t.border}`, padding:"64px 24px 0", background:t.surface, overflow:"hidden" }}>
         <div style={{ maxWidth:1080, margin:"0 auto" }}>
           <div className="footer-grid" style={{ display:"grid", gridTemplateColumns:"2fr 1fr 1fr 1fr", gap:40, marginBottom:48 }}>
             <div className="footer-brand">
               <div style={{ display:"flex", alignItems:"center", gap:10, marginBottom:16 }}>
-                <Image src="/Subsight.png" className="brand-mark" alt="Subsight" width={32} height={32} style={{ borderRadius:8, display:"block" }} />
-                <span style={{ fontFamily:"var(--font-display)", fontSize:20, fontWeight:500, color:t.text }}>Subsight</span>
+                <Image src="/images/logo.png" className="brand-mark" alt="Subsight" width={34} height={34} style={{ borderRadius:9, display:"block" }} />
+                <span style={{ fontFamily:"var(--font-display)", fontSize:21, fontWeight:500, color:t.text }}>Subsight</span>
               </div>
-              <p style={{ fontSize:13, color:t.text2, fontFamily:"var(--font-display)", lineHeight:1.7, maxWidth:320 }}>Subscription tracking and personal spending in one place. Open source and free to use.</p>
-              <div style={{ display:"flex", gap:8, marginTop:20 }}>
+              <p style={{ fontSize:13, color:t.text2, fontFamily:"var(--font-display)", lineHeight:1.7, maxWidth:300 }}>Subscription tracking and personal spending in one place. Open source and free to use.</p>
+              <div style={{ display:"flex", gap:8, marginTop:20, flexWrap:"wrap" }}>
                 <Link href="/sign-up" style={{ ...btnPrimary, padding:"9px 16px", fontSize:13 }}>
                   Get started <ArrowRight size={14} strokeWidth={1.5} />
                 </Link>
@@ -959,15 +1109,22 @@ export default function LandingPage() {
                   <GitBranch size={14} strokeWidth={1.5} /> GitHub
                 </a>
               </div>
+              <div style={{ display:"flex", alignItems:"center", gap:10, marginTop:18, flexWrap:"wrap", fontSize:11, color:t.text3, fontFamily:"var(--font-mono)" }}>
+                <span>MIT License</span>
+                <span style={{ width:3, height:3, borderRadius:"50%", background:t.text3 }} />
+                <span>Self-hostable</span>
+                <span style={{ width:3, height:3, borderRadius:"50%", background:t.text3 }} />
+                <span>No tracking</span>
+              </div>
             </div>
             {[
-              { title:"Product",    Icon:LayoutDashboard, links:[["Features","#features"],["Compare","#compare"],["Dashboard","/dashboard"]] },
-              { title:"Resources",  Icon:Globe,           links:[["GitHub","https://github.com/MuhammadTanveerAbbas/Subsight-Tracker"],["Live Demo","https://subsight-tracker.vercel.app/"],["Author","https://muhammadtanveerabbas.vercel.app/"]] },
-              { title:"Legal",      Icon:Shield,          links:[["Privacy Policy","/privacy"],["Terms of Service","/terms"]] },
+              { title:"Product",    Icon:LayoutDashboard, color:"text-icon-blue", links:[["Features","#features"],["Compare","#compare"],["Dashboard","/dashboard"]] },
+              { title:"Resources",  Icon:Globe, color:"text-icon-orange", links:[["About","/about"],["GitHub","https://github.com/MuhammadTanveerAbbas/Subsight-Tracker"],["Live Demo","https://subsight-tracker.vercel.app/"],["Author","https://muhammadtanveerabbas.vercel.app/"]] },
+              { title:"Legal",      Icon:Shield, color:"text-icon-green", links:[["Privacy Policy","/privacy"],["Terms of Service","/terms"]] },
             ].map(col => (
               <div key={col.title} className="footer-col">
                 <div style={{ fontSize:11, fontWeight:500, color:t.text, letterSpacing:0, fontFamily:"var(--font-mono)", marginBottom:16, display:"flex", alignItems:"center", gap:8 }}>
-                  <col.Icon size={14} strokeWidth={1.5} color={t.greenInk} />
+                  <col.Icon size={14} strokeWidth={1.5} className={col.color} />
                   {col.title}
                 </div>
                 <div style={{ display:"flex", flexDirection:"column", gap:11 }}>
@@ -979,14 +1136,29 @@ export default function LandingPage() {
             ))}
           </div>
           <div className="footer-bottom" style={{ display:"flex", justifyContent:"space-between", alignItems:"center", paddingTop:24, borderTop:`1px solid ${t.border}`, flexWrap:"wrap", gap:14 }}>
-            <p style={{ fontSize:11, color:t.text3, fontFamily:"var(--font-mono)" }}>© 2026 Subsight · Built by Muhammad Tanveer Abbas · MIT License</p>
+            <p style={{ fontSize:11, color:t.text3, fontFamily:"var(--font-mono)" }}>© 2026 Subsight · MIT License</p>
             <div className="footer-bottom-links" style={{ display:"flex", gap:20, alignItems:"center" }}>
-              <span style={{ display:"inline-flex", alignItems:"center", gap:6, fontSize:11, color:t.text3, fontFamily:"var(--font-mono)" }}><span style={{ width:6, height:6, borderRadius:"50%", background:t.green }} /> Open source</span>
+              <span style={{ display:"inline-flex", alignItems:"center", gap:6, fontSize:11, color:t.text3, fontFamily:"var(--font-mono)" }}>Open source</span>
               {([["GitHub","https://github.com/MuhammadTanveerAbbas/Subsight-Tracker"],["Live App","https://subsight-tracker.vercel.app/"],["Privacy","/privacy"],["Terms","/terms"]] as const).map(([label,href]) => (
                 <a key={label} href={href} target={href.startsWith("http")?"_blank":"_self"} rel={href.startsWith("http")?"noopener":""} style={{ fontSize:11, color:t.text3, fontFamily:"var(--font-mono)", transition:"color 0.2s" }} onMouseEnter={e=>(e.currentTarget.style.color=t.greenInk)} onMouseLeave={e=>(e.currentTarget.style.color=t.text3)}>{label}</a>
               ))}
+              <a href="https://muhammadtanveerabbas.vercel.app/" target="_blank" rel="noopener" style={{ fontSize:12, color:t.text, fontFamily:"var(--font-display)", fontWeight:500, textDecoration:"underline", textUnderlineOffset:3 }}>Built by Tanveer</a>
             </div>
           </div>
+        </div>
+        {/* Ghost wordmark: SVG text stretched to exactly fill the footer width at any viewport */}
+        <div aria-hidden="true" style={{ marginTop:40 }}>
+          <svg viewBox="0 0 520 104" width="100%" style={{ display:"block" }} role="presentation" focusable="false">
+            <text
+              x="0"
+              y="80"
+              textLength="520"
+              lengthAdjust="spacingAndGlyphs"
+              style={{ fontFamily:"var(--font-display)", fontWeight:600, fontSize:100, fill: themeKey==="dark" ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.05)" }}
+            >
+              Subsight
+            </text>
+          </svg>
         </div>
       </footer>
     </div>

@@ -1,4 +1,5 @@
 import type {Config} from 'tailwindcss';
+import animate from 'tailwindcss-animate';
 
 export default {
   darkMode: ['class'],
@@ -53,9 +54,17 @@ export default {
           DEFAULT: 'hsl(var(--destructive))',
           foreground: 'hsl(var(--destructive-foreground))',
         },
-        border: 'hsl(var(--border))',
+        border: 'var(--border)',
         input: 'hsl(var(--input))',
         ring: 'hsl(var(--ring))',
+        'icon-blue': 'var(--icon-blue)',
+        'icon-green': 'var(--icon-green)',
+        'icon-orange': 'var(--icon-orange)',
+        'icon-red': 'var(--icon-red)',
+        'icon-amber': 'var(--icon-amber)',
+        'icon-teal': 'var(--icon-teal)',
+        'icon-sky': 'var(--icon-sky)',
+        'icon-pink': 'var(--icon-pink)',
         chart: {
           '1': 'hsl(var(--chart-1))',
           '2': 'hsl(var(--chart-2))',
@@ -119,5 +128,5 @@ export default {
       },
     },
   },
-  plugins: [require('tailwindcss-animate')],
+  plugins: [animate],
 } satisfies Config;

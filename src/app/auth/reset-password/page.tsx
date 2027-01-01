@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowRight, Check, Lock } from "lucide-react";
+import { ArrowRight, Check } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import {
   AuthCard,
@@ -63,10 +63,9 @@ export default function ResetPasswordPage() {
               subtitle="Choose a strong password with at least 8 characters."
             />
             {error && <ErrorBanner msg={error} />}
-            <div className="flex flex-col gap-4">
+            <div className="flex flex-col gap-3">
               <AuthField
                 label="New password"
-                Icon={Lock}
                 type="password"
                 placeholder="At least 8 characters"
                 value={password}
@@ -75,7 +74,6 @@ export default function ResetPasswordPage() {
               />
               <AuthField
                 label="Confirm password"
-                Icon={Lock}
                 type="password"
                 placeholder="Repeat your password"
                 value={confirmPassword}

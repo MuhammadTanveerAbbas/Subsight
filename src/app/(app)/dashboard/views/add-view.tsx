@@ -5,6 +5,7 @@ import { Plus, Sparkles, RefreshCw, CreditCard, ToggleLeft, ToggleRight, AlertCi
 import { BILLING_CYCLE_LABELS, BILLING_CYCLES, CURRENCIES } from "@/lib/types";
 import { createSubscription } from "@/lib/subscriptions-api";
 import { fetchWithTimeout } from "@/lib/fetch-client";
+import { useSubscriptions } from "@/contexts/subscription-context";
 import type { T } from "@/app/(app)/dashboard/dashboard-constants";
 
 const CATEGORIES = [
@@ -13,20 +14,34 @@ const CATEGORIES = [
   "Lifestyle", "Communication", "Health", "Other",
 ];
 
+export type AddPrefill = {
+  name?: string;
+  category?: string;
+  amount?: string;
+  cycle?: string;
+  provider?: string;
+  currency?: string;
+  notes?: string;
+};
+
 export function AddView({
   t,
   onSuccess,
   toast,
+  initial,
 }: {
   t: T;
   onSuccess: () => void | Promise<void>;
   toast: (m: string, tp: "success" | "error" | "info" | "warning") => void;
+  initial?: AddPrefill;
 }) {
+  const { customCategories } = useSubscriptions();
+  const categories = Array.from(new Set([...CATEGORIES, ...customCategories.map((c) => c.name)]));
   const blank = {
     name: "", category: "", amount: "", cycle: "monthly",
     startDate: "", provider: "", autoRenew: true, currency: "USD", notes: "",
   };
-  const [form, setForm] = useState(blank);
+  const [form, setForm] = useState(() => ({ ...blank, ...initial }));
   const [loading, setLoading] = useState(false);
   const [aiLoading, setAiLoad] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -55,13 +70,8 @@ export function AddView({
       const data = await res.json();
       // Map AI category to one of the form's dropdown options (already
       // normalized server-side, but guard against any stale cached response)
-      const validCategories = [
-        "Streaming", "Productivity", "Cloud", "Design",
-        "Development", "Music", "Finance", "Education",
-        "Lifestyle", "Communication", "Health", "Other",
-      ];
       const aiCategory = data.category || "";
-      const resolvedCategory = validCategories.includes(aiCategory) ? aiCategory : "";
+      const resolvedCategory = categories.includes(aiCategory) ? aiCategory : "";
 
       setForm((p) => ({
         ...p,
@@ -294,7 +304,7 @@ export function AddView({
                 style={{ ...iStyle, cursor: "pointer" }}
               >
                 <option value="">Select category</option>
-                {CATEGORIES.map((c) => <option key={c}>{c}</option>)}
+                {categories.map((c) => <option key={c}>{c}</option>)}
               </select>
             </div>
             <div>

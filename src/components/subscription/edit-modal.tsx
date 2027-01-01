@@ -137,17 +137,18 @@ export function EditModal({
   const [aiLoading, setAiLoading] = useState(false);
   const [aiProgress, setAiProgress] = useState(0);
   const [aiSuccess, setAiSuccess] = useState(false);
-  const { refetchSubscriptions } = useSubscriptions();
+  const { refetchSubscriptions, customCategories } = useSubscriptions();
   const f =
     <K extends keyof Sub>(k: K) =>
     (v: Sub[K]) =>
       setForm((p) => ({ ...p, [k]: v }));
 
-  const validCategories = [
+  const validCategories = Array.from(new Set([
     "Streaming", "Productivity", "Cloud", "Design",
     "Development", "Music", "Finance", "Education",
-    "Lifestyle", "Other",
-  ];
+    "Lifestyle", "Communication", "Health", "Other",
+    ...customCategories.map((c) => c.name),
+  ]));
 
   const aiAutofill = async () => {
     if (!form.name.trim()) return;
@@ -209,11 +210,13 @@ export function EditModal({
         status: form.status,
         cancelByDate: form.cancelByDate ?? null,
         cancelState: form.cancelState ?? "none",
+        reminderEnabled: form.reminderEnabled ?? false,
+        reminderDaysBefore: form.reminderDaysBefore ?? 3,
       });
       await refetchSubscriptions();
       onSave(form);
-    } catch (err: any) {
-      setError(err.message || "Failed to save changes");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to save changes");
     } finally {
       setSaving(false);
     }
@@ -459,7 +462,7 @@ export function EditModal({
                 <input
                   value={String(form.amount)}
                   onChange={(e) =>
-                    f("amount")(parseFloat(e.target.value) || (0 as any))
+                    f("amount")(parseFloat(e.target.value) || 0)
                   }
                   type="number"
                   step="0.01"
@@ -493,11 +496,7 @@ export function EditModal({
               label="Category"
               value={form.category}
               onChange={(v) => f("category")(v)}
-              options={[
-                "Streaming", "Productivity", "Cloud", "Design",
-                "Development", "Music", "Finance", "Education",
-                "Lifestyle", "Communication", "Health", "Other",
-              ]}
+              options={validCategories}
               t={t}
             />
             <SelectRow
@@ -604,6 +603,64 @@ export function EditModal({
               )}
             </button>
           </div>
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              background: t.surface2,
+              border: `1px solid ${t.border}`,
+              borderRadius: 8,
+              padding: "12px 14px",
+            }}
+          >
+            <div>
+              <div
+                style={{
+                  fontSize: 13,
+                  fontWeight: 500,
+                  color: t.text,
+                  fontFamily: "var(--font-display)",
+                }}
+              >
+                Renewal reminder
+              </div>
+              <div
+                style={{
+                  fontSize: 11,
+                  color: t.text3,
+                  fontFamily: "var(--font-mono)",
+                  marginTop: 1,
+                }}
+              >
+                Email before each renewal or cancel-by date (requires SMTP)
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => f("reminderEnabled")(!form.reminderEnabled)}
+              aria-label={form.reminderEnabled ? "Disable renewal reminder" : "Enable renewal reminder"}
+              aria-pressed={!!form.reminderEnabled}
+              style={{
+                background: "none",
+                border: "none",
+                cursor: "pointer",
+                color: form.reminderEnabled ? t.green : t.text3,
+              }}
+            >
+              {form.reminderEnabled ? <ToggleRight size={28} /> : <ToggleLeft size={28} />}
+            </button>
+          </div>
+          {form.reminderEnabled && (
+            <SelectRow
+              label="Remind me before"
+              value={String(form.reminderDaysBefore ?? 3)}
+              onChange={(v) => f("reminderDaysBefore")(Number(v) as 1 | 3 | 7 | 14)}
+              options={["1", "3", "7", "14"]}
+              labels={{ "1": "1 day before", "3": "3 days before", "7": "7 days before", "14": "14 days before" }}
+              t={t}
+            />
+          )}
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
             <div>
               <label

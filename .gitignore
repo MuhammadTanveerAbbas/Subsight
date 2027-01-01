@@ -5,8 +5,6 @@ node_modules/
 
 # Testing
 /coverage
-playwright-report/
-test-results/
 *.lcov
 
 # Next.js

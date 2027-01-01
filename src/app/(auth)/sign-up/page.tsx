@@ -1,11 +1,12 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { ArrowRight, Check, Lock, Mail, User } from "lucide-react";
+import { ArrowRight, Check } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/contexts/auth-context";
 import { createClient } from "@/lib/supabase/client";
+import { safeNextPath } from "@/lib/redirect";
 import {
   AuthCard,
   AuthField,
@@ -19,7 +20,6 @@ import {
   PrimaryLink,
   StatusView,
   SubmitButton,
-  authMono,
 } from "@/components/auth/auth-ui";
 
 export default function SignUpPage() {
@@ -30,15 +30,17 @@ export default function SignUpPage() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [confirm, setConfirm] = useState("");
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(false);
   const [done, setDone] = useState(false);
   const [globalErr, setGlobal] = useState("");
+  const [nextPath, setNextPath] = useState<string | null>(null);
 
   useEffect(() => {
+    const next = safeNextPath(new URLSearchParams(window.location.search).get("next"));
+    setNextPath(next);
     supabase.auth.getUser().then(({ data: { user } }) => {
-      if (user) router.replace("/dashboard");
+      if (user) router.replace(next ?? "/dashboard");
     });
   }, [supabase, router]);
 
@@ -51,7 +53,6 @@ export default function SignUpPage() {
     else if (password.length < 8) next.password = "Minimum 8 characters required";
     else if (!/(?=.*[A-Z])(?=.*[0-9])/.test(password))
       next.password = "Include at least one uppercase letter and one number";
-    if (password !== confirm) next.confirm = "Passwords do not match";
     setErrors(next);
     return Object.keys(next).length === 0;
   };
@@ -63,7 +64,7 @@ export default function SignUpPage() {
     if (/(?=.*[A-Z])(?=.*[0-9])(?=.*[^A-Za-z0-9])/.test(password)) return 4;
     return 3;
   })();
-  const strengthColor = ["", "#ef4444", "#f59e0b", "#22c55e", "#22c55e"][strength];
+  const strengthColor = ["", "var(--red)", "var(--amber)", "var(--green)", "var(--green)"][strength];
   const strengthLabel = ["", "Too short", "Fair", "Good", "Strong"][strength];
 
   const handleSubmit = async () => {
@@ -81,9 +82,12 @@ export default function SignUpPage() {
   };
 
   const handleGoogle = async () => {
+    const next = safeNextPath(new URLSearchParams(window.location.search).get("next"));
     await supabase.auth.signInWithOAuth({
       provider: "google",
-      options: { redirectTo: `${window.location.origin}/auth/callback` },
+      options: {
+        redirectTo: `${window.location.origin}/auth/callback${next ? `?next=${encodeURIComponent(next)}` : ""}`,
+      },
     });
   };
 
@@ -101,7 +105,7 @@ export default function SignUpPage() {
               </>
             }
           >
-            <PrimaryLink href="/sign-in">Back to sign in <ArrowRight size={12} /></PrimaryLink>
+            <PrimaryLink href={nextPath ? `/sign-in?next=${encodeURIComponent(nextPath)}` : "/sign-in"}>Back to sign in <ArrowRight size={12} /></PrimaryLink>
           </StatusView>
         </AuthCard>
       </AuthShell>
@@ -113,10 +117,9 @@ export default function SignUpPage() {
       <AuthCard>
         <FormHeading title="Create account" subtitle="Start tracking your subscriptions for free" />
         {globalErr && <ErrorBanner msg={globalErr} />}
-        <div className="flex flex-col gap-4">
+        <div className="flex flex-col gap-3">
           <AuthField
             label="Full name"
-            Icon={User}
             placeholder="Your name"
             value={name}
             onChange={setName}
@@ -125,7 +128,6 @@ export default function SignUpPage() {
           />
           <AuthField
             label="Email address"
-            Icon={Mail}
             type="email"
             placeholder="you@example.com"
             value={email}
@@ -137,7 +139,6 @@ export default function SignUpPage() {
           <div>
             <AuthField
               label="Password"
-              Icon={Lock}
               type="password"
               placeholder="At least 8 characters"
               value={password}
@@ -146,7 +147,7 @@ export default function SignUpPage() {
               autoComplete="new-password"
             />
             {password && (
-              <div className="mt-2">
+              <div className="mt-1.5">
                 <div className="flex gap-1" aria-hidden="true">
                   {[1, 2, 3, 4].map((i) => (
                     <div
@@ -159,30 +160,24 @@ export default function SignUpPage() {
                     />
                   ))}
                 </div>
-                <span className="mt-1 block text-[11px]" style={{ ...authMono, color: strengthColor }}>
+                <span className="mt-1 block text-[11.5px]" style={{ color: strengthColor }}>
                   Password strength: {strengthLabel}
                 </span>
               </div>
             )}
           </div>
-          <AuthField
-            label="Confirm password"
-            Icon={Lock}
-            type="password"
-            placeholder="Repeat your password"
-            value={confirm}
-            onChange={setConfirm}
-            error={errors.confirm}
-            autoComplete="new-password"
-          />
           <SubmitButton label="Create Account" loading={loading} onClick={handleSubmit} />
           <OrDivider />
           <GoogleButton onClick={handleGoogle} />
         </div>
         <AuthFooter>
-          <p className="text-center text-[12.5px]" style={{ ...authMono, color: "var(--text3)" }}>
+          <p className="text-center text-[13px]" style={{ color: "var(--text3)" }}>
             Already have an account?{" "}
-            <Link href="/sign-in" className="font-medium" style={{ color: "var(--green-ink)" }}>
+            <Link
+              href={nextPath ? `/sign-in?next=${encodeURIComponent(nextPath)}` : "/sign-in"}
+              className="font-medium"
+              style={{ color: "var(--green-ink)" }}
+            >
               Sign in
             </Link>
           </p>

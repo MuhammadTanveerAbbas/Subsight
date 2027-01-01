@@ -11,24 +11,27 @@ import Link from "next/link";
 import {
   AlertCircle,
   ArrowRight,
+  CalendarDays,
+  ChartNoAxesCombined,
   Eye,
   EyeOff,
   Moon,
   RefreshCw,
+  Sparkles,
   Sun,
 } from "lucide-react";
 import { useTheme } from "@/components/ThemeProvider";
 
 /* The project defines --font-display and --font-mono through next/font.
    These helpers keep every auth page on the same two families. */
-export const authDisplay = {
+const authDisplay = {
   fontFamily: "var(--font-display), system-ui, sans-serif",
 } as const;
-export const authMono = {
+const authMono = {
   fontFamily: "var(--font-mono), ui-monospace, monospace",
 } as const;
 
-/** Theme switch floats at the top right of the viewport, as on the other pages. */
+/** Theme switch floats at the top right of the form column. */
 function AuthThemeToggle() {
   const { theme, toggleTheme } = useTheme();
   const nextTheme = theme === "dark" ? "light" : "dark";
@@ -39,17 +42,11 @@ function AuthThemeToggle() {
       onClick={toggleTheme}
       aria-label={`Switch to ${nextTheme} theme`}
       title={`Switch to ${nextTheme} theme`}
-      className="fixed right-4 top-4 z-50 flex h-8 w-8 items-center justify-center rounded-lg transition-colors duration-200"
+      className="absolute right-4 top-4 z-50 flex h-8 w-8 items-center justify-center rounded-md transition-colors duration-150 hover:bg-[var(--surface2)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--green-border)] sm:right-6 sm:top-6"
       style={{
-        background: "var(--surface2)",
-        border: "1px solid var(--border2)",
+        background: "transparent",
+        border: "1px solid var(--border)",
         color: "var(--text2)",
-      }}
-      onMouseEnter={(e) => {
-        e.currentTarget.style.borderColor = "var(--border2)";
-      }}
-      onMouseLeave={(e) => {
-        e.currentTarget.style.borderColor = "var(--border2)";
       }}
     >
       {theme === "dark" ? <Sun size={16} strokeWidth={1.5} /> : <Moon size={16} strokeWidth={1.5} />}
@@ -57,55 +54,105 @@ function AuthThemeToggle() {
   );
 }
 
-/** Full page background, dot grid and centred column. No horizontal scroll. */
+const PANEL_POINTS = [
+  {
+    Icon: CalendarDays,
+    title: "Every renewal on one calendar",
+    body: "See what charges next, before it does.",
+  },
+  {
+    Icon: ChartNoAxesCombined,
+    title: "Your monthly spend, at a glance",
+    body: "One total instead of a spreadsheet.",
+  },
+  {
+    Icon: Sparkles,
+    title: "AI summaries",
+    body: "Plain answers about where your money goes.",
+  },
+] as const;
+
+/** Brand column on desktop, a compact brand row on mobile, form on the right. */
 export function AuthShell({ children }: { children: ReactNode }) {
   return (
     <div
-      className="relative flex min-h-screen w-full items-center justify-center px-4 py-6 sm:px-6"
+      className="min-h-screen w-full lg:grid lg:grid-cols-2"
       style={{ background: "var(--bg)", color: "var(--text)" }}
     >
-      <AuthThemeToggle />
-      <div className="relative z-10 w-full min-w-0 max-w-[380px]">
-        {children}
-      </div>
+      <aside
+        className="hidden border-r p-10 lg:flex lg:flex-col lg:justify-between xl:p-14"
+        style={{ background: "#0a0a0a", borderColor: "var(--border)", color: "#ffffff" }}
+        aria-label="About Subsight"
+      >
+        <Link href="/" className="inline-flex w-fit items-center gap-2.5" aria-label="Subsight home">
+          <Image src="/images/logo.png" alt="" width={28} height={28} className="rounded-md" loading="eager" />
+          <span className="text-[17px] font-medium">Subsight</span>
+        </Link>
+
+        <div className="max-w-[340px] py-10">
+          <h2 className="text-[28px] font-medium leading-[1.12] tracking-[-0.02em] xl:text-[32px]">
+            Every subscription. One clear view.
+          </h2>
+          <p className="mt-3 text-[13px] leading-relaxed" style={{ color: "rgba(255,255,255,0.6)" }}>
+            Track renewals, monthly spend and cancellations without a spreadsheet.
+          </p>
+          <ul className="mt-8 space-y-4">
+            {PANEL_POINTS.map(({ Icon, title, body }) => (
+              <li key={title} className="flex gap-3.5">
+                <span
+                  className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-md"
+                  style={{ background: "rgba(255,255,255,0.06)", color: "#4ade80" }}
+                >
+                  <Icon size={16} strokeWidth={1.5} aria-hidden="true" />
+                </span>
+                <span>
+                  <span className="block text-[13px] font-medium">{title}</span>
+                  <span className="mt-0.5 block text-[12px] leading-relaxed" style={{ color: "rgba(255,255,255,0.48)" }}>
+                    {body}
+                  </span>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <p className="text-[11px]" style={{ color: "rgba(255,255,255,0.32)" }}>
+          © 2026 Subsight
+        </p>
+      </aside>
+
+      <main className="relative flex min-h-screen flex-col items-center justify-center px-4 py-14 sm:px-6 lg:min-h-0 lg:px-10">
+        <AuthThemeToggle />
+        <div className="w-full min-w-0 max-w-[380px]">
+          <Link href="/" className="mb-8 inline-flex items-center gap-2 lg:hidden" aria-label="Subsight home">
+            <Image src="/images/logo.png" alt="" width={26} height={26} className="rounded-md" loading="eager" />
+            <span className="text-[16px] font-medium" style={authDisplay}>
+              Subsight
+            </span>
+          </Link>
+          {children}
+        </div>
+      </main>
     </div>
   );
 }
 
-/** One card for every auth screen. Brand is centered at the top. */
+/** One form column for every auth screen. The page itself is the surface. */
 export function AuthCard({ children }: { children: ReactNode }) {
-  return (
-    <div
-      className="rounded-xl p-4 sm:p-6"
-      style={{ background: "var(--surface)", border: "1px solid var(--border)" }}
-    >
-      <div
-        className="mb-4 flex flex-col items-center gap-1.5 border-b pb-4"
-        style={{ borderColor: "var(--border)" }}
-      >
-        <Link href="/" className="flex items-center gap-2" style={{ textDecoration: "none" }}>
-          <Image src="/Subsight.png" alt="" width={26} height={26} className="brand-mark block rounded-lg" loading="eager" />
-          <span className="text-[16px] font-medium" style={{ ...authDisplay, color: "var(--text)" }}>
-            Subsight
-          </span>
-        </Link>
-        <p className="text-center text-[11px] leading-snug" style={{ ...authDisplay, color: "var(--text3)" }}>
-          Subscription tracker with AI spending insights
-        </p>
-      </div>
-      {children}
-    </div>
-  );
+  return <div className="w-full">{children}</div>;
 }
 
 /** Left aligned title and helper line used above every form. */
 export function FormHeading({ title, subtitle }: { title: string; subtitle: string }) {
   return (
-    <div className="mb-4">
-      <h1 className="text-[20px] font-medium leading-tight" style={{ ...authDisplay, color: "var(--text)" }}>
+    <div className="mb-5">
+      <h1
+        className="text-[22px] font-medium leading-tight tracking-[-0.02em]"
+        style={{ ...authDisplay, color: "var(--text)" }}
+      >
         {title}
       </h1>
-      <p className="mt-1.5 text-[12px] leading-relaxed" style={{ ...authDisplay, color: "var(--text3)" }}>
+      <p className="mt-1.5 text-[12.5px] leading-relaxed" style={{ ...authDisplay, color: "var(--text2)" }}>
         {subtitle}
       </p>
     </div>
@@ -114,7 +161,6 @@ export function FormHeading({ title, subtitle }: { title: string; subtitle: stri
 
 type FieldProps = {
   label: string;
-  Icon: ElementType;
   type?: string;
   placeholder: string;
   value: string;
@@ -124,10 +170,9 @@ type FieldProps = {
   inputMode?: "text" | "email" | "numeric";
 };
 
-/** Labelled input with leading icon, inline error and a real focus ring. */
+/** Labelled input with inline error, focus ring and a working reveal toggle. */
 export function AuthField({
   label,
-  Icon,
   type = "text",
   placeholder,
   value,
@@ -143,17 +188,14 @@ export function AuthField({
 
   return (
     <div>
-      <label htmlFor={id} className="mb-1.5 block text-[11px]" style={{ ...authDisplay, color: "var(--text2)" }}>
+      <label
+        htmlFor={id}
+        className="mb-1.5 block text-[12px] font-medium"
+        style={{ ...authDisplay, color: "var(--text2)" }}
+      >
         {label}
       </label>
       <div className="relative">
-        <Icon
-          size={16}
-          strokeWidth={1.5}
-          className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2"
-          style={{ color: error ? "var(--red)" : "var(--text3)" }}
-          aria-hidden="true"
-        />
         <input
           id={id}
           type={isPassword ? (show ? "text" : "password") : type}
@@ -164,21 +206,20 @@ export function AuthField({
           inputMode={inputMode}
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? errorId : undefined}
-          className="block w-full rounded-lg py-2.5 text-[14px] outline-none transition-[border-color,box-shadow] duration-200"
+          className="block w-full rounded-md px-2.5 py-2.5 text-[16px] transition-[border-color,box-shadow] duration-150 focus:outline-none sm:py-2 sm:text-[13.5px]"
           style={{
-            ...authMono,
-            paddingLeft: 36,
-            paddingRight: isPassword ? 40 : 12,
-            background: "var(--surface2)",
+            ...authDisplay,
+            paddingRight: isPassword ? 40 : 10,
+            background: "var(--surface)",
             color: "var(--text)",
             border: `1px solid ${error ? "var(--red)" : "var(--border)"}`,
           }}
           onFocus={(e) => {
             const input = e.currentTarget;
-            if (error) {
-              input.style.borderColor = "var(--red)";
-              input.style.boxShadow = "0 0 0 2px var(--red)";
-            }
+            input.style.borderColor = error ? "var(--red)" : "var(--green)";
+            input.style.boxShadow = error
+              ? "0 0 0 2px var(--red-dim)"
+              : "0 0 0 2px var(--green-border)";
           }}
           onBlur={(e) => {
             const input = e.currentTarget;
@@ -191,7 +232,8 @@ export function AuthField({
             type="button"
             onClick={() => setShow((value) => !value)}
             aria-label={show ? "Hide password" : "Show password"}
-            className="absolute right-2 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-md"
+            aria-pressed={show}
+            className="absolute right-1 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-md sm:h-8 sm:w-8 transition-colors duration-150 hover:bg-[var(--surface2)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--green-border)]"
             style={{ color: "var(--text3)" }}
           >
             {show ? <EyeOff size={16} strokeWidth={1.5} /> : <Eye size={16} strokeWidth={1.5} />}
@@ -199,13 +241,22 @@ export function AuthField({
         )}
       </div>
       {error && (
-        <p id={errorId} className="mt-1 flex items-center gap-1 text-[11px]" style={{ ...authMono, color: "var(--red)" }}>
-          <AlertCircle size={16} strokeWidth={1.5} className="shrink-0" /> {error}
+        <p
+          id={errorId}
+          role="alert"
+          className="mt-1 flex items-start gap-1.5 text-[11.5px] leading-snug"
+          style={{ ...authDisplay, color: "var(--red)" }}
+        >
+          <AlertCircle size={14} strokeWidth={1.5} className="mt-px shrink-0" />
+          <span>{error}</span>
         </p>
       )}
     </div>
   );
 }
+
+const primaryButtonClass =
+  "flex h-10 w-full items-center justify-center gap-2 rounded-md px-3 text-[13px] font-medium transition-colors duration-150 sm:h-9 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--green-border)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg)]";
 
 /** Shared primary button. Disabled only while work is in progress. */
 export function PrimaryButton({
@@ -227,13 +278,13 @@ export function PrimaryButton({
       type={type}
       onClick={onClick}
       disabled={inactive}
-      className="flex w-full items-center justify-center gap-2 rounded-lg border-none py-2.5 text-[13px] font-medium transition-colors duration-200"
+      className={primaryButtonClass}
       style={{
         ...authDisplay,
         background: "var(--green)",
-        color: "#000",
+        color: "#0a0a0a",
         cursor: inactive ? "not-allowed" : "pointer",
-        opacity: inactive ? 0.7 : 1,
+        opacity: inactive ? 0.6 : 1,
       }}
       onMouseEnter={(e) => {
         if (!inactive) e.currentTarget.style.background = "var(--green2)";
@@ -242,7 +293,7 @@ export function PrimaryButton({
         e.currentTarget.style.background = "var(--green)";
       }}
     >
-      {loading ? <RefreshCw size={16} strokeWidth={1.5} className="animate-spin" /> : null}
+      {loading ? <RefreshCw size={15} strokeWidth={1.5} className="animate-spin" /> : null}
       {children}
     </button>
   );
@@ -262,7 +313,7 @@ export function SubmitButton({
   return (
     <PrimaryButton onClick={onClick} loading={loading} disabled={disabled}>
       {loading ? "Loading…" : label}
-      {!loading && <ArrowRight size={16} strokeWidth={1.5} />}
+      {!loading && <ArrowRight size={15} strokeWidth={1.5} />}
     </PrimaryButton>
   );
 }
@@ -283,19 +334,12 @@ export function GoogleButton({ onClick }: { onClick: () => void }) {
     <button
       type="button"
       onClick={onClick}
-      className="flex w-full items-center justify-center gap-2 rounded-lg border p-2.5 text-[12px] font-medium transition-colors duration-200"
+      className="flex h-10 w-full items-center justify-center gap-2 rounded-md border bg-transparent text-[12.5px] font-medium transition-colors duration-150 hover:bg-[var(--surface2)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--green-border)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg)]"
       style={{
         ...authDisplay,
-        background: "var(--surface2)",
         color: "var(--text)",
-        borderColor: "var(--border2)",
+        borderColor: "var(--border)",
         cursor: "pointer",
-      }}
-      onMouseEnter={(e) => {
-        e.currentTarget.style.borderColor = "var(--border2)";
-      }}
-      onMouseLeave={(e) => {
-        e.currentTarget.style.borderColor = "var(--border2)";
       }}
     >
       <GoogleIcon /> Continue with Google
@@ -305,7 +349,7 @@ export function GoogleButton({ onClick }: { onClick: () => void }) {
 
 export function OrDivider() {
   return (
-    <div className="flex items-center gap-3">
+    <div className="flex items-center gap-3" aria-hidden="true">
       <div className="h-px flex-1" style={{ background: "var(--border)" }} />
       <span className="text-[11px]" style={{ ...authMono, color: "var(--text3)" }}>or</span>
       <div className="h-px flex-1" style={{ background: "var(--border)" }} />
@@ -317,24 +361,25 @@ export function ErrorBanner({ msg }: { msg: string }) {
   return (
     <div
       role="alert"
-      className="mb-4 flex items-start gap-2 rounded-lg p-2 text-[11px]"
+      className="mb-4 flex items-start gap-2 rounded-md p-2.5 text-[12px] leading-snug"
       style={{
-        ...authMono,
+        ...authDisplay,
         background: "var(--red-dim)",
         border: "1px solid color-mix(in srgb, var(--red) 27%, transparent)",
         color: "var(--red)",
       }}
     >
-      <AlertCircle size={16} strokeWidth={1.5} className="mt-0.5 shrink-0" /> <span>{msg}</span>
+      <AlertCircle size={16} strokeWidth={1.5} className="mt-px shrink-0" />
+      <span>{msg}</span>
     </div>
   );
 }
 
-/** Centered footer with a top rule, used on every auth page. */
+/** Footer with a top rule, used on every auth page. */
 export function AuthFooter({ children }: { children: ReactNode }) {
   return (
     <div
-      className="mt-4 flex flex-col items-center gap-1.5 border-t pt-4"
+      className="mt-5 flex flex-col items-center gap-1.5 border-t pt-4"
       style={{ borderColor: "var(--border)" }}
     >
       {children}
@@ -342,7 +387,7 @@ export function AuthFooter({ children }: { children: ReactNode }) {
   );
 }
 
-/** Centered icon, title and message for success, verification and error states. */
+/** Icon, title and message for success, verification and error states. */
 export function StatusView({
   icon: Icon,
   title,
@@ -361,14 +406,24 @@ export function StatusView({
   return (
     <div className="text-center">
       <div
-        className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-xl"
-        style={{ background: tone === "error" ? "var(--red-dim)" : "var(--green-dim)", border: `1px solid ${tone === "error" ? "var(--red)" : "var(--green)"}` }}>
-        <Icon size={22} strokeWidth={1.5} style={{ color: accent }} />
+        className="mx-auto mb-4 flex h-10 w-10 items-center justify-center rounded-full"
+        style={{
+          background: tone === "error" ? "var(--red-dim)" : "var(--green-dim)",
+          color: accent,
+        }}
+      >
+        <Icon size={22} strokeWidth={1.5} aria-hidden="true" />
       </div>
-      <h1 className="text-[20px] font-medium leading-tight" style={{ ...authDisplay, color: "var(--text)" }}>
+      <h1
+        className="text-[21px] font-medium leading-tight tracking-[-0.02em]"
+        style={{ ...authDisplay, color: "var(--text)" }}
+      >
         {title}
       </h1>
-      <div className="mt-2 text-[13px] leading-relaxed" style={{ ...authDisplay, color: "var(--text2)" }}>
+      <div
+        className="mx-auto mt-1.5 max-w-[320px] text-[12.5px] leading-relaxed"
+        style={{ ...authDisplay, color: "var(--text2)" }}
+      >
         {description}
       </div>
       {children}
@@ -381,7 +436,7 @@ export function PrimaryLink({ href, children }: { href: string; children: ReactN
   return (
     <Link
       href={href}
-      className="mt-4 inline-flex items-center justify-center gap-1.5 rounded-lg px-5 py-2.5 text-[12px] font-medium"
+      className="mt-4 inline-flex h-9 items-center justify-center gap-1.5 rounded-md px-4 text-[12.5px] font-medium transition-colors duration-150 hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--green-border)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg)]"
       style={{ ...authDisplay, background: "var(--green)", color: "#0a0a0a" }}
     >
       {children}
@@ -392,12 +447,15 @@ export function PrimaryLink({ href, children }: { href: string; children: ReactN
 /** Legal line shared by every auth footer. */
 export function AuthLegal({ prefix }: { prefix?: ReactNode }) {
   return (
-    <p className="text-center text-[11px] leading-relaxed" style={{ ...authDisplay, color: "var(--text3)" }}>
+    <p
+      className="text-center text-[11px] leading-relaxed"
+      style={{ ...authDisplay, color: "var(--text3)" }}
+    >
       {prefix && <span className="block">{prefix}</span>}
       <span className="block">
-        <Link href="/privacy" className="underline underline-offset-2">Privacy</Link>
+        <Link href="/privacy" className="underline underline-offset-2 hover:text-[var(--text2)]">Privacy</Link>
         {" · "}
-        <Link href="/terms" className="underline underline-offset-2">Terms</Link>
+        <Link href="/terms" className="underline underline-offset-2 hover:text-[var(--text2)]">Terms</Link>
         {" · © 2026 Subsight"}
       </span>
     </p>

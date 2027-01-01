@@ -40,7 +40,7 @@ function PageNav({ t, themeKey, toggle }: { t:T; themeKey:TK; toggle:()=>void })
   return (
     <nav className="nav-wrap" style={{ position:"fixed", top:0, left:0, right:0, zIndex:100, display:"flex", alignItems:"center", justifyContent:"space-between", padding:"0 48px", height:62, background:scrolled?t.navBg:"transparent", borderBottom:scrolled?`1px solid ${t.border}`:"none", backdropFilter:scrolled?"blur(14px)":"none", WebkitBackdropFilter:scrolled?"blur(14px)":"none", transition: "background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease" }}>
       <Link href="/" style={{ display:"flex", alignItems:"center", gap:9, textDecoration:"none" }}>
-        <Image src="/Subsight.png" className="brand-mark" alt="Subsight" width={28} height={28} style={{ borderRadius:7, flexShrink:0, display:"block" }} />
+        <Image src="/images/logo.png" className="brand-mark" alt="Subsight" width={28} height={28} style={{ borderRadius:7, flexShrink:0, display:"block" }} />
         <span style={{ fontFamily:"var(--font-display)", fontSize:17, fontWeight: 500, color:t.text, letterSpacing: 0 }}>Subsight</span>
       </Link>
 
@@ -71,22 +71,25 @@ function PageFooter({ t }: { t:T }) {
     <footer style={{ borderTop:`1px solid ${t.border}`, padding:"36px 24px" }}>
       <div className="footer-row" style={{ maxWidth:1080, margin:"0 auto", display:"flex", justifyContent:"space-between", alignItems:"center", flexWrap:"wrap", gap:16 }}>
         <div style={{ display:"flex", alignItems:"center", gap:8 }}>
-          <Image src="/Subsight.png" className="brand-mark" alt="Subsight" width={24} height={24} style={{ borderRadius:5, display:"block" }} />
+          <Image src="/images/logo.png" className="brand-mark" alt="Subsight" width={24} height={24} style={{ borderRadius:5, display:"block" }} />
           <span style={{ fontFamily:"var(--font-display)", fontSize:15, fontWeight: 500, color:t.text }}>Subsight</span>
         </div>
         <div style={{ display:"flex", gap:20, flexWrap:"wrap", justifyContent:"center" }}>
-          {([["Home","/"],["Pricing","/pricing"],["Privacy","/privacy"],["Terms","/terms"],["GitHub","https://github.com/MuhammadTanveerAbbas/Subsight-Tracker"]] as const).map(([l,h]) => (
+          {([["Home","/"],["Pricing","/pricing"],["About","/about"],["Privacy","/privacy"],["Terms","/terms"],["GitHub","https://github.com/MuhammadTanveerAbbas/Subsight-Tracker"]] as const).map(([l,h]) => (
             <a key={l} href={h} target={h.startsWith("http")?"_blank":"_self"} rel={h.startsWith("http")?"noopener":""} style={{ fontSize:12, color:t.text3, fontFamily:"var(--font-mono)", transition:"color 0.2s" }} onMouseEnter={e=>(e.currentTarget.style.color=t.green)} onMouseLeave={e=>(e.currentTarget.style.color=t.text3)}>{l}</a>
           ))}
         </div>
-        <p style={{ fontSize:11, color:t.text3, fontFamily:"var(--font-mono)" }}>© 2026 Subsight · MIT License</p>
+        <div style={{ display:"flex", alignItems:"center", gap:14, flexWrap:"wrap", justifyContent:"center" }}>
+          <p style={{ fontSize:11, color:t.text3, fontFamily:"var(--font-mono)" }}>© 2026 Subsight · MIT License</p>
+          <a href="https://muhammadtanveerabbas.vercel.app/" target="_blank" rel="noopener" style={{ fontSize:12, color:t.text, fontFamily:"var(--font-display)", fontWeight:500, textDecoration:"underline", textUnderlineOffset:3 }}>Built by Tanveer</a>
+        </div>
       </div>
     </footer>
   );
 }
 
 function Label({ text, t }: { text:string; t:T }) {
-  return <span style={{ fontSize: 12, letterSpacing: 0, color: t.greenInk, fontFamily:"var(--font-mono)", display:"block", marginBottom:14 }}>// {text}</span>;
+  return <span style={{ fontSize: 12, letterSpacing: 0, color: t.greenInk, fontFamily:"var(--font-mono)", display:"block", marginBottom:14 }}>{"// "}{text}</span>;
 }
 
 function PrivacyPage() {
@@ -111,6 +114,10 @@ function PrivacyPage() {
     {
       title: "Data Storage & Security",
       body:  "All subscription data is stored in your own Supabase PostgreSQL database. Subsight uses Supabase's Row Level Security (RLS) to ensure users can only access their own data. Data is encrypted in transit (TLS 1.3) and at rest (AES-256). If you self-host, you have complete control over your own data infrastructure.",
+    },
+    {
+      title: "Payments (Stripe)",
+      body:  "If you choose to subscribe to Subsight Pro, payment is processed by Stripe. To manage your subscription we store a Stripe customer ID, subscription ID, subscription status, and current billing period end date. Stripe receives your email address and payment details directly. Subsight never sees or stores full payment card numbers. Stripe's privacy policy governs how Stripe handles your payment data. Free accounts do not require any payment information.",
     },
     {
       title: "AI Features (Groq)",
@@ -143,7 +150,7 @@ function PrivacyPage() {
           <div style={{ marginBottom:48, animation:"fadeUp 0.6s ease both" }}>
             <Label text="Legal" t={t}/>
             <h1 style={{ fontFamily:"var(--font-display)", fontSize:"clamp(34px,5vw,56px)", fontWeight: 500, letterSpacing: 0, color:t.text, marginBottom:14, lineHeight:1.06 }}>Privacy Policy</h1>
-            <p style={{ fontSize:13.5, color:t.text2, fontFamily:"var(--font-mono)", lineHeight:1.75 }}>Last updated: March 24, 2026 · Subsight is built with privacy-first principles. We collect the minimum data necessary, store it in your own database, and never sell it.</p>
+            <p style={{ fontSize:13.5, color:t.text2, fontFamily:"var(--font-mono)", lineHeight:1.75 }}>Last updated: December 31, 2026 · Subsight is built with privacy-first principles. We collect the minimum data necessary, store it in your own database, and never sell it.</p>
           </div>
           <div style={{ display:"flex", flexDirection:"column" }}>
             {sections.map((s,i) => (

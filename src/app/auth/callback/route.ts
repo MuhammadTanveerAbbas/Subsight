@@ -1,17 +1,11 @@
 import { createClient } from '@/lib/supabase/server'
+import { safeNextPath } from '@/lib/redirect'
 import { NextRequest, NextResponse } from 'next/server'
-
-function safeRedirectPath(next: string | null): string {
-  if (!next) return '/dashboard'
-  // Only allow relative paths starting with / and no protocol-relative URLs
-  if (/^\/(?!\/)[^\s]*$/.test(next)) return next
-  return '/dashboard'
-}
 
 export async function GET(request: NextRequest) {
   const { searchParams, origin } = new URL(request.url)
   const code = searchParams.get('code')
-  const next = safeRedirectPath(searchParams.get('next'))
+  const next = safeNextPath(searchParams.get('next')) ?? '/dashboard'
 
   if (code) {
     const supabase = await createClient()

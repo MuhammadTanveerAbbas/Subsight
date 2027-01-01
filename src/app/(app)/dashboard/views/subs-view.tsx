@@ -105,9 +105,9 @@ function DeleteConfirmModal({
 /* ── Status filter options ────────────────────────────────────────────── */
 const FILTER_OPTIONS = [
   { value: "all",             label: "All Status",     Icon: null,          color: null },
-  { value: "active",          label: "Active",         Icon: CheckCircle2,  color: "#22c55e" },
-  { value: "warning",         label: "Due Soon",       Icon: Clock,         color: "#f59e0b" },
-  { value: "renewal_passed",  label: "Overdue",        Icon: AlertCircle,   color: "#ef4444" },
+  { value: "active",          label: "Active",         Icon: CheckCircle2,  color: "var(--icon-green)" },
+  { value: "warning",         label: "Due Soon",       Icon: Clock,         color: "var(--icon-amber)" },
+  { value: "renewal_passed",  label: "Overdue",        Icon: AlertCircle,   color: "var(--icon-red)" },
   { value: "inactive",        label: "Inactive",       Icon: XCircle,       color: null },
 ] as const;
 

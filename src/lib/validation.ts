@@ -18,7 +18,7 @@ export const subscriptionImportSchema = z.object({
   autoRenew: z.boolean(),
 });
 
-export const subscriptionArraySchema = z.array(subscriptionImportSchema).max(1000);
+const subscriptionArraySchema = z.array(subscriptionImportSchema).max(1000);
 
 export function validateImportData(data: unknown) {
   try {
@@ -28,7 +28,7 @@ export function validateImportData(data: unknown) {
     if (error instanceof z.ZodError) {
       return { 
         success: false, 
-        error: error.errors.map(e => `${e.path.join('.')}: ${e.message}`).join(', ')
+        error: error.issues.map(e => `${e.path.join('.')}: ${e.message}`).join(', ')
       };
     }
     return { success: false, error: 'Invalid data format' };
@@ -55,13 +55,22 @@ export function sanitizeText(text: string): string {
     .trim();
 }
 
-export function sanitizeSubscriptionData(data: any) {
+export function sanitizeSubscriptionData(
+  data: unknown,
+): Record<string, unknown> & {
+  name: string;
+  provider: string;
+  category: string;
+  notes: string;
+  amount: number;
+} {
+  const d = (data && typeof data === 'object' ? data : {}) as Record<string, unknown>;
   return {
-    ...data,
-    name: escapeHtml(data?.name?.toString().trim().slice(0, 100) || ''),
-    provider: escapeHtml(data?.provider?.toString().trim().slice(0, 100) || ''),
-    category: escapeHtml(data?.category?.toString().trim().slice(0, 50) || ''),
-    notes: escapeHtml(data?.notes?.toString().trim().slice(0, 500) || ''),
-    amount: Math.min(Math.abs(Number(data?.amount) || 0), 999999),
+    ...d,
+    name: escapeHtml(String(d.name ?? '').trim().slice(0, 100)),
+    provider: escapeHtml(String(d.provider ?? '').trim().slice(0, 100)),
+    category: escapeHtml(String(d.category ?? '').trim().slice(0, 50)),
+    notes: escapeHtml(String(d.notes ?? '').trim().slice(0, 500)),
+    amount: Math.min(Math.abs(Number(d.amount) || 0), 999999),
   };
 }

@@ -9,12 +9,14 @@ export type { TK, SubStatus, Sub } from "./dashboard-types";
 import {
   LayoutDashboard, CreditCard, Sparkles, Download,
   Settings, User, Plus, Wallet, ChartNoAxesCombined, CalendarDays,
+  Compass, History, Receipt,
 } from "lucide-react";
 
 export interface NavItem {
   id: string;
   label: string;
   Icon: React.ElementType;
+  color: string;
 }
 
 export interface NavGroup {
@@ -28,31 +30,39 @@ export const NAV_GROUPS: NavGroup[] = [
   {
     label: "Dashboard",
     items: [
-      { id: "overview",      label: "Overview",         Icon: LayoutDashboard },
-      { id: "plan",          label: "Plan",             Icon: ChartNoAxesCombined },
-      { id: "calendar",      label: "Calendar",         Icon: CalendarDays },
+      { id: "overview",      label: "Overview",         Icon: LayoutDashboard, color: "text-muted-foreground" },
+      { id: "plan",          label: "Plan",             Icon: ChartNoAxesCombined, color: "text-muted-foreground" },
+      { id: "calendar",      label: "Calendar",         Icon: CalendarDays, color: "text-muted-foreground" },
+    ],
+  },
+  {
+    label: "Catalog",
+    items: [
+      { id: "discover", label: "Discover", Icon: Compass, color: "text-muted-foreground" },
+      { id: "updates",  label: "Updates",  Icon: History, color: "text-muted-foreground" },
     ],
   },
   {
     label: "Subscriptions",
     items: [
-      { id: "subscriptions", label: "All Subscriptions", Icon: CreditCard },
-      { id: "add",           label: "Add New",           Icon: Plus },
+      { id: "subscriptions", label: "All Subscriptions", Icon: CreditCard, color: "text-muted-foreground" },
+      { id: "add",           label: "Add New",           Icon: Plus, color: "text-muted-foreground" },
     ],
   },
   {
     label: "Tools",
     items: [
-      { id: "ai-summary",    label: "AI Summary",       Icon: Sparkles },
-      { id: "vault",         label: "Vault",            Icon: Wallet },
-      { id: "export",        label: "Export",           Icon: Download },
+      { id: "ai-summary",    label: "AI Summary",       Icon: Sparkles, color: "text-muted-foreground" },
+      { id: "vault",         label: "Vault",            Icon: Wallet, color: "text-muted-foreground" },
+      { id: "export",        label: "Export",           Icon: Download, color: "text-muted-foreground" },
     ],
   },
 ];
 
 export const NAV_BOTTOM: NavItem[] = [
-  { id: "settings", label: "Settings", Icon: Settings },
-  { id: "profile",  label: "Profile",  Icon: User },
+  { id: "billing",  label: "Billing",  Icon: Receipt, color: "text-muted-foreground" },
+  { id: "settings", label: "Settings", Icon: Settings, color: "text-muted-foreground" },
+  { id: "profile",  label: "Profile",  Icon: User, color: "text-muted-foreground" },
 ];
 
 export const NAV_ALL: NavItem[] = [
@@ -61,5 +71,5 @@ export const NAV_ALL: NavItem[] = [
 ];
 
 export const MOBILE_MORE_IDS = [
-  "plan", "calendar", "ai-summary", "export", "settings", "profile",
+  "discover", "updates", "plan", "calendar", "ai-summary", "export", "billing", "settings", "profile",
 ] as const;

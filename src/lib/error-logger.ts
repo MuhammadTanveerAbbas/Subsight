@@ -1,4 +1,13 @@
-export function logError(error: any, context?: Record<string, any>) {
+type ErrorLike = {
+  message?: unknown;
+  error_description?: unknown;
+  details?: unknown;
+  hint?: unknown;
+  code?: unknown;
+  stack?: unknown;
+};
+
+export function logError(error: unknown, context?: Record<string, unknown>) {
   let errorMessage = 'Unknown error';
   let errorStack = '';
   
@@ -10,16 +19,17 @@ export function logError(error: any, context?: Record<string, any>) {
       errorMessage = error;
     } else if (error && typeof error === 'object') {
       // Handle Supabase errors
-      if (error.message) {
-        errorMessage = String(error.message);
-      } else if (error.error_description) {
-        errorMessage = String(error.error_description);
-      } else if (error.details) {
-        errorMessage = String(error.details);
-      } else if (error.hint) {
-        errorMessage = String(error.hint);
-      } else if (error.code) {
-        errorMessage = `Error code: ${error.code}`;
+      const err = error as ErrorLike;
+      if (err.message) {
+        errorMessage = String(err.message);
+      } else if (err.error_description) {
+        errorMessage = String(err.error_description);
+      } else if (err.details) {
+        errorMessage = String(err.details);
+      } else if (err.hint) {
+        errorMessage = String(err.hint);
+      } else if (err.code) {
+        errorMessage = `Error code: ${err.code}`;
       } else {
         try {
           errorMessage = JSON.stringify(error);
@@ -27,9 +37,9 @@ export function logError(error: any, context?: Record<string, any>) {
           errorMessage = 'Unable to stringify error object';
         }
       }
-      errorStack = error.stack || '';
+      errorStack = typeof err.stack === 'string' ? err.stack : '';
     }
-  } catch (e) {
+  } catch {
     errorMessage = 'Error occurred while processing error';
   }
   

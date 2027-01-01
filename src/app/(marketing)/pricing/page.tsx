@@ -4,7 +4,7 @@ import { useState, useEffect } from "react";
 import {
   Check, ArrowRight, ChevronDown, ChevronUp,
   Zap, BarChart2, Bell, Tag, FileDown, Sun, Moon,
-  LayoutDashboard, Sparkles, ToggleLeft, Download, Search, Shield,
+  LayoutDashboard, Sparkles, ToggleLeft, Download, Search, Shield, Loader2,
 } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
@@ -47,12 +47,12 @@ function PageNav({ t, themeKey, toggle }: { t: T; themeKey: TK; toggle: () => vo
   return (
     <nav className="nav-wrap" style={{ position:"fixed", top:0, left:0, right:0, zIndex:100, display:"flex", alignItems:"center", justifyContent:"space-between", padding:"0 48px", height:62, background:scrolled?t.navBg:"transparent", borderBottom:scrolled?`1px solid ${t.border}`:"none", backdropFilter:scrolled?"blur(14px)":"none", WebkitBackdropFilter:scrolled?"blur(14px)":"none", transition: "background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease" }}>
       <Link href="/" style={{ display:"flex", alignItems:"center", gap:9, textDecoration:"none" }}>
-        <Image src="/Subsight.png" className="brand-mark" alt="Subsight" width={28} height={28} style={{ borderRadius:7, flexShrink:0, display:"block" }} />
+        <Image src="/images/logo.png" className="brand-mark" alt="Subsight" width={28} height={28} style={{ borderRadius:7, flexShrink:0, display:"block" }} />
         <span style={{ fontFamily:"var(--font-display)", fontSize:17, fontWeight: 500, color:t.text, letterSpacing: 0 }}>Subsight</span>
       </Link>
 
       <div className="nav-links" style={{ display:"flex", alignItems:"center", gap:24 }}>
-        {([["Home","/"],["Features","/#features"],["Pricing","/pricing"],["Dashboard","/dashboard"]] as const).map(([l,h]) => (
+        {([["Home","/"],["Features","/#features"],["Pricing","/pricing"],["About","/about"],["Dashboard","/dashboard"]] as const).map(([l,h]) => (
           <Link key={l} href={h} style={{ fontSize:13, color:t.text2, fontWeight:500, fontFamily:"var(--font-display)", transition:"color 0.2s" }}
             onMouseEnter={e=>(e.currentTarget.style.color=t.text)}
             onMouseLeave={e=>(e.currentTarget.style.color=t.text2)}>{l}</Link>
@@ -78,15 +78,18 @@ function PageFooter({ t }: { t: T }) {
     <footer style={{ borderTop:`1px solid ${t.border}`, padding:"36px 24px" }}>
       <div className="footer-row" style={{ maxWidth:1080, margin:"0 auto", display:"flex", justifyContent:"space-between", alignItems:"center", flexWrap:"wrap", gap:16 }}>
         <div style={{ display:"flex", alignItems:"center", gap:8 }}>
-          <Image src="/Subsight.png" className="brand-mark" alt="Subsight" width={24} height={24} style={{ borderRadius:5, display:"block" }} />
+          <Image src="/images/logo.png" className="brand-mark" alt="Subsight" width={24} height={24} style={{ borderRadius:5, display:"block" }} />
           <span style={{ fontFamily:"var(--font-display)", fontSize:15, fontWeight: 500, color:t.text }}>Subsight</span>
         </div>
         <div style={{ display:"flex", gap:20, flexWrap:"wrap", justifyContent:"center" }}>
-          {([["Home","/"],["Pricing","/pricing"],["Privacy","/privacy"],["Terms","/terms"],["GitHub","https://github.com/MuhammadTanveerAbbas/Subsight-Tracker"]] as const).map(([l,h]) => (
+          {([["Home","/"],["Pricing","/pricing"],["About","/about"],["Privacy","/privacy"],["Terms","/terms"],["GitHub","https://github.com/MuhammadTanveerAbbas/Subsight-Tracker"]] as const).map(([l,h]) => (
             <a key={l} href={h} target={h.startsWith("http")?"_blank":"_self"} rel={h.startsWith("http")?"noopener":""} style={{ fontSize:12, color:t.text3, fontFamily:"var(--font-mono)", transition:"color 0.2s" }} onMouseEnter={e=>(e.currentTarget.style.color=t.green)} onMouseLeave={e=>(e.currentTarget.style.color=t.text3)}>{l}</a>
           ))}
         </div>
-        <p style={{ fontSize:11, color:t.text3, fontFamily:"var(--font-mono)" }}>© 2026 Subsight · MIT License</p>
+        <div style={{ display:"flex", alignItems:"center", gap:14, flexWrap:"wrap", justifyContent:"center" }}>
+          <p style={{ fontSize:11, color:t.text3, fontFamily:"var(--font-mono)" }}>© 2026 Subsight · MIT License</p>
+          <a href="https://muhammadtanveerabbas.vercel.app/" target="_blank" rel="noopener" style={{ fontSize:12, color:t.text, fontFamily:"var(--font-display)", fontWeight:500, textDecoration:"underline", textUnderlineOffset:3 }}>Built by Tanveer</a>
+        </div>
       </div>
     </footer>
   );
@@ -98,23 +101,48 @@ function Label({ text, t }: { text: string; t: T }) {
 
 // All features that are actually implemented
 const FREE_FEATURES = [
-  { icon: LayoutDashboard, title: "Live dashboard",           desc: "Monthly spend, active subscriptions, annual total and upcoming renewals." },
-  { icon: Sparkles,        title: "AI auto-fill",             desc: "Type a service name. The app fills in price, category and billing cycle." },
-  { icon: Sparkles,        title: "AI spending summary",      desc: "A written summary of your spending by category." },
-  { icon: ToggleLeft,      title: "Simulation mode",          desc: "Toggle subscriptions on or off to see the effect on your monthly budget." },
-  { icon: BarChart2,       title: "Analytics",                desc: "Monthly bar chart, category donut chart, annual totals, and spending trends." },
-  { icon: Download,        title: "Export",  desc: "Export your subscription list to JSON, CSV or PDF." },
-  { icon: Bell,            title: "Renewal reminders",        desc: "Email alerts 1, 3, 7 or 14 days before each renewal. Configure SMTP in your environment." },
-  { icon: Tag,             title: "Custom categories",        desc: "Create and manage your own subscription categories alongside the built-in defaults." },
-  { icon: Search,          title: "Search and filter",          desc: "Find subscriptions by name, category or status." },
-  { icon: Shield,          title: "Your data",      desc: "Your data lives in your own Supabase database. MIT licensed and self-hostable." },
-  { icon: Zap,             title: "Multi-currency support",   desc: "Track subscriptions in USD, EUR, GBP, JPY, CAD and AUD." },
-  { icon: FileDown,        title: "Edit and delete",            desc: "Update or remove a subscription at any time." },
+  { icon: LayoutDashboard, title: "Live dashboard",           desc: "Monthly spend, active subscriptions, annual total and upcoming renewals.", color: "text-icon-blue" },
+  { icon: Sparkles,        title: "AI auto-fill",             desc: "Type a service name. The app fills in price, category and billing cycle.", color: "text-icon-amber" },
+  { icon: Sparkles,        title: "AI spending summary",      desc: "A written summary of your spending by category.", color: "text-icon-blue" },
+  { icon: ToggleLeft,      title: "Simulation mode",          desc: "Toggle subscriptions on or off to see the effect on your monthly budget.", color: "text-icon-teal" },
+  { icon: BarChart2,       title: "Analytics",                desc: "Monthly bar chart, category donut chart, annual totals, and spending trends.", color: "text-icon-sky" },
+  { icon: Download,        title: "Export",  desc: "Export your subscription list to JSON, CSV, PDF or ICS.", color: "text-icon-green" },
+  { icon: Bell,            title: "Renewal reminders",        desc: "Email alerts 1, 3, 7 or 14 days before each renewal. Configure SMTP in your environment.", color: "text-icon-orange" },
+  { icon: Tag,             title: "Custom categories",        desc: "Create and manage your own subscription categories alongside the built-in defaults.", color: "text-icon-pink" },
+  { icon: Search,          title: "Search and filter",          desc: "Find subscriptions by name, category or status.", color: "text-icon-sky" },
+  { icon: Shield,          title: "Your data",      desc: "Your data lives in your own Supabase database. MIT licensed and self-hostable.", color: "text-icon-teal" },
+  { icon: Zap,             title: "Multi-currency support",   desc: "Track subscriptions in USD, EUR, GBP, JPY, CAD and AUD.", color: "text-icon-blue" },
+  { icon: FileDown,        title: "Edit and delete",            desc: "Update or remove a subscription at any time.", color: "text-icon-red" },
 ];
 
 function PricingPage() {
   const [themeKey, setThemeKey] = useState<TK>("dark");
   const [faqOpen,  setFaqOpen]  = useState<number|null>(null);
+  const [checkoutStarting, setCheckoutStarting] = useState(false);
+  const [checkoutError, setCheckoutError] = useState("");
+
+  const startPro = async () => {
+    setCheckoutStarting(true);
+    setCheckoutError("");
+    try {
+      const res = await fetch("/api/stripe/checkout", { method: "POST" });
+      if (res.status === 401) {
+        window.location.href = `/sign-up?next=${encodeURIComponent("/dashboard?tab=billing")}`;
+        return;
+      }
+      if (res.status === 409) {
+        window.location.href = "/dashboard?tab=billing";
+        return;
+      }
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || "Failed to start checkout");
+      if (!data.url) throw new Error("Failed to start checkout");
+      window.location.href = data.url;
+    } catch (err) {
+      setCheckoutError(err instanceof Error ? err.message : "Failed to start checkout");
+      setCheckoutStarting(false);
+    }
+  };
 
   useEffect(() => { setThemeKey((localStorage.getItem("subsight-theme") as TK) || "dark"); }, []);
   useEffect(() => {
@@ -140,10 +168,10 @@ function PricingPage() {
           <div style={{ position:"relative", zIndex:1, animation:"fadeUp 0.65s ease both" }}>
             <Label text="Pricing" t={t}/>
             <h1 style={{ fontFamily:"var(--font-display)", fontSize:"clamp(36px,6vw,68px)", fontWeight: 500, letterSpacing: 0, color:t.text, lineHeight:1.04, marginBottom:18 }}>
-              Free to use.<br/>No credit card.
+              Free to use.<br/>Pro is optional.
             </h1>
-            <p style={{ fontSize:15, color:t.text2, fontFamily:"var(--font-mono)", maxWidth:520, margin:"0 auto 36px", lineHeight:1.75 }}>
-              Every feature is available to all users at no cost. Paid plans are not currently available they are coming in the future.
+            <p style={{ fontSize:15, color:t.text2, fontFamily:"var(--font-mono)", maxWidth:560, margin:"0 auto 36px", lineHeight:1.75 }}>
+              Every feature is available to all users at no cost. Pro is an optional $9/month supporter plan with a 7-day free trial and a Pro badge. No feature is locked.
             </p>
           </div>
         </section>
@@ -169,7 +197,7 @@ function PricingPage() {
                   "Full analytics dashboard",
                   "AI auto-fill and spending summary",
                   "Simulation mode",
-                  "Export to JSON, CSV, and PDF",
+                  "Export to JSON, CSV, PDF, and ICS",
                   "Renewal email reminders",
                   "Custom categories",
                   "Multi-currency support",
@@ -189,29 +217,39 @@ function PricingPage() {
               </Link>
             </div>
 
-            {/* Coming Soon card */}
-            <div style={{ background:t.surface, border:`1px solid ${t.border}`, borderRadius:16, padding:"40px 32px", position:"relative", display:"flex", flexDirection:"column", opacity:0.65 }}>
-              <span style={{ position:"absolute", top:-12, left:32, fontSize:12, color:t.text3, fontFamily:"var(--font-display)" }}>Coming soon</span>
+            {/* Optional Pro supporter card */}
+            <div style={{ background:t.surface, border:`1px solid ${t.greenBorder}`, borderRadius:16, padding:"40px 32px", position:"relative", display:"flex", flexDirection:"column" }}>
+              <span style={{ position:"absolute", top:-12, left:32, fontSize:12, color:t.greenInk, fontFamily:"var(--font-display)" }}>Optional support</span>
               <div style={{ marginBottom:24 }}>
-                <div style={{ fontSize: 12, color:t.text3, letterSpacing: 0, fontFamily:"var(--font-mono)", marginBottom:8 }}>Paid Plan</div>
-                <p style={{ fontSize:12.5, color:t.text3, fontFamily:"var(--font-mono)", lineHeight:1.6 }}>Paid plans are not yet available. We are working on team and power-user features.</p>
+                <div style={{ fontSize: 12, color:t.greenInk, letterSpacing: 0, fontFamily:"var(--font-mono)", marginBottom:8 }}>Subsight Pro</div>
+                <p style={{ fontSize:12.5, color:t.text2, fontFamily:"var(--font-mono)", lineHeight:1.6 }}>Support Subsight and get a Pro badge. Every feature stays free for everyone.</p>
               </div>
-              <div style={{ display:"flex", alignItems:"baseline", gap:8, paddingBottom:24, borderBottom:`1px solid ${t.border}`, marginBottom:24 }}>
-                <span style={{ fontFamily:"var(--font-display)", fontSize:36, fontWeight: 500, color:t.text3, lineHeight:1, letterSpacing: 0 }}>TBA</span>
+              <div style={{ display:"flex", alignItems:"baseline", gap:8, paddingBottom:8, marginBottom:8 }}>
+                <span style={{ fontFamily:"var(--font-display)", fontSize:52, fontWeight: 500, color:t.text, lineHeight:1, letterSpacing: 0 }}>$9</span>
+                <span style={{ fontSize:12, color:t.text3, fontFamily:"var(--font-mono)" }}>/month</span>
               </div>
-              <ul style={{ listStyle:"none", display:"flex", flexDirection:"column", gap:12, marginBottom:32, flex:1 }}>
-                {["Team collaboration","Advanced spending goals","Priority support","Additional export formats","API access"].map(f => (
-                  <li key={f} style={{ fontSize:13, color:t.text3, display:"flex", alignItems:"flex-start", gap:10, fontFamily:"var(--font-mono)" }}>
-                    <span style={{ width:18, height:18, borderRadius:"50%", background:t.surface2, border:`1px solid ${t.border}`, display:"flex", alignItems:"center", justifyContent:"center", flexShrink:0, marginTop:1 }}>
-                      <Check size={10} color={t.text3}/>
-                    </span>
+              <p style={{ fontSize:12, color:t.text3, fontFamily:"var(--font-mono)", marginBottom:20, lineHeight:1.6 }}>7-day free trial, then $9/month. Cancel anytime.</p>
+              <ul style={{ listStyle:"none", display:"flex", flexDirection:"column", gap:12, marginBottom:32, flex:1, paddingTop:16, borderTop:`1px solid ${t.border}` }}>
+                {["Pro badge on your account","Support independent development","Every free feature included","No feature locks","Cancel anytime from the billing portal"].map(f => (
+                  <li key={f} style={{ fontSize:13, color:t.text2, display:"flex", alignItems:"flex-start", gap:10, fontFamily:"var(--font-mono)" }}>
+                    <Check size={16} strokeWidth={1.5} color={t.greenInk} style={{ flexShrink:0, marginTop:1 }}/>
                     {f}
                   </li>
                 ))}
               </ul>
-              <div style={{ display:"flex", width:"100%", padding:"14px", borderRadius:10, fontSize:13, fontFamily:"var(--font-mono)", fontWeight: 500, textAlign:"center", background:"transparent", color:t.text3, border:`1px solid ${t.border}`, justifyContent:"center", alignItems:"center", gap:7 }}>
-                Not yet available
-              </div>
+              <button
+                onClick={startPro}
+                disabled={checkoutStarting}
+                style={{ display:"flex", width:"100%", padding:"14px", borderRadius:10, fontSize:13, fontFamily:"var(--font-mono)", fontWeight: 500, textAlign:"center", background:t.green, color:"#000", border:"none", justifyContent:"center", alignItems:"center", gap:7, cursor:checkoutStarting?"not-allowed":"pointer", opacity:checkoutStarting?0.7:1, transition:"background-color 0.15s ease" }}
+                onMouseEnter={e=>{ if (!checkoutStarting) (e.currentTarget as HTMLElement).style.background=t.green2; }}
+                onMouseLeave={e=>{ (e.currentTarget as HTMLElement).style.background=t.green; }}
+              >
+                {checkoutStarting && <Loader2 size={15} className="animate-spin"/>}
+                Start 7-day free trial <ArrowRight size={16} strokeWidth={1.5}/>
+              </button>
+              {checkoutError && (
+                <p role="alert" style={{ fontSize:12, color:t.red, fontFamily:"var(--font-mono)", marginTop:10, lineHeight:1.5 }}>{checkoutError}</p>
+              )}
             </div>
 
           </div>
@@ -220,20 +258,20 @@ function PricingPage() {
         {/* All features grid */}
         <section className="section-pad" style={{ padding:"20px 24px 80px", background:t.surface }}>
           <div style={{ maxWidth:960, margin:"0 auto" }}>
-            <Label text="Included in Free" t={t}/>
+            <Label text="Included for everyone" t={t}/>
             <h2 style={{ fontFamily:"var(--font-display)", fontSize:"clamp(24px,4vw,40px)", fontWeight: 500, letterSpacing: 0, color:t.text, marginBottom:10 }}>
               Everything included, at no cost.
             </h2>
             <p style={{ fontSize:13, color:t.text3, fontFamily:"var(--font-mono)", marginBottom:40, lineHeight:1.7 }}>
-              Every feature listed here is available to all users.
+              Every feature listed here is available to all users. Pro adds a badge and supports the project, not extra features.
             </p>
             <div className="features-grid" style={{ display:"grid", gridTemplateColumns:"repeat(3,1fr)", gap:16 }}>
-              {FREE_FEATURES.map(({ icon: Icon, title, desc }) => (
+              {FREE_FEATURES.map(({ icon: Icon, title, desc, color }) => (
                 <div key={title} style={{ background:t.surface2, border:`1px solid ${t.border}`, borderRadius:12, padding:"24px 22px", display:"flex", flexDirection:"column", gap:12, transition:"border-color 0.2s" }}
                   onMouseEnter={e=>(e.currentTarget as HTMLElement).style.borderColor=t.greenBorder}
                   onMouseLeave={e=>(e.currentTarget as HTMLElement).style.borderColor=t.border}>
                   <span style={{ display:"flex", width:20, height:20, alignItems:"center", justifyContent:"center", flexShrink:0 }}>
-                    <Icon size={16} strokeWidth={1.5} color={t.text2}/>
+                    <Icon size={16} strokeWidth={1.5} className={color}/>
                   </span>
                   <div>
                     <p style={{ fontSize:13.5, fontWeight: 500, color:t.text, fontFamily:"var(--font-display)", marginBottom:6 }}>{title}</p>
@@ -245,7 +283,7 @@ function PricingPage() {
             <div style={{ marginTop:24, padding:"20px 24px", background:t.surface, border:`1px solid ${t.border}`, borderRadius:12, display:"flex", alignItems:"center", gap:12 }}>
               <Check size={16} strokeWidth={1.5} color={t.greenInk} style={{ flexShrink:0 }}/>
               <p style={{ fontSize:12.5, color:t.text2, fontFamily:"var(--font-mono)", lineHeight:1.6 }}>
-                All features above are free for every user. No account tiers, no usage limits, no credit card. AI auto-fill requires a Groq API key (free tier available at console.groq.com).
+                All features above are free for every user. No usage limits and no credit card required. Subsight Pro is an optional $9/month supporter plan with a 7-day free trial and a Pro badge. AI auto-fill requires a Groq API key (free tier available at console.groq.com).
               </p>
             </div>
           </div>
@@ -256,10 +294,10 @@ function PricingPage() {
           <div style={{ maxWidth:700, margin:"0 auto" }}>
             <h2 style={{ fontFamily:"var(--font-display)", fontSize:"clamp(24px,4vw,40px)", fontWeight: 500, letterSpacing: 0, color:t.text, marginBottom:36, textAlign:"center" }}>Pricing FAQ</h2>
             {[
-              ["Is Subsight really free?","Yes. Every feature is available to every user at no cost. No credit card, no usage cap, no locked features. The app is MIT-licensed and fully open source."],
-              ["Are there any hidden limits?","No. You can add unlimited subscriptions, run unlimited exports, and generate AI summaries without any account tiers. AI auto-fill requires a Groq API key, which has its own free tier at console.groq.com."],
-              ["When will paid plans be available?","There is no timeline yet. The current focus is building a solid free product. When paid plans launch, existing free users will be grandfathered in to all current features."],
-              ["Do you offer refunds?","There is nothing to refund Subsight is currently free. If paid plans launch in the future, refund terms will be clearly documented."],
+              ["Is Subsight really free?","Yes. Every feature is available to every user at no cost. No credit card and no usage caps. Subsight Pro is an optional $9/month supporter plan that adds a Pro badge and funds development. The app is MIT-licensed and fully open source."],
+              ["What does Subsight Pro include?","A Pro badge on your account and the knowledge that you support development. Pro costs $9/month after a 7-day free trial and is optional. Every feature stays free for everyone, and you can cancel from the billing portal at any time."],
+              ["Are there any hidden limits?","No. You can add unlimited subscriptions, run unlimited exports, and generate AI summaries on both the free and Pro plans. AI auto-fill requires a Groq API key, which has its own free tier at console.groq.com."],
+              ["How do I manage or cancel Pro?","Open Dashboard, then Billing, and click Manage billing to open the Stripe billing portal. There you can cancel, update your payment method, or view invoices. Canceling Pro does not remove any features."],
             ].map(([q,a],i) => (
               <div key={i} onClick={()=>setFaqOpen(faqOpen===i?null:i)} style={{ border:`1px solid ${faqOpen===i?t.border2:t.border}`, borderRadius:9, overflow:"hidden", cursor:"pointer", background:t.surface, marginBottom:4, transition:"border-color 0.2s" }}>
                 <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", padding:"17px 22px" }}>

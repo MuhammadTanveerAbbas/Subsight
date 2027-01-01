@@ -16,14 +16,16 @@ const { mockCreate, mockModelList, MockGroq } = vi.hoisted(() => ({
 
 vi.mock('groq-sdk', async (importOriginal) => {
   const actual = await importOriginal<typeof import('groq-sdk')>()
-  MockGroq.mockImplementation(() => ({
-    chat: { completions: { create: mockCreate } },
-    models: { list: mockModelList },
-  }))
+  MockGroq.mockImplementation(function () {
+    return {
+      chat: { completions: { create: mockCreate } },
+      models: { list: mockModelList },
+    }
+  })
   return { ...actual, default: MockGroq }
 })
 
-// Current live models configured in MODEL_PREFERENCES (from AGENTS.md / groq-service.ts)
+// Current live models configured in MODEL_PREFERENCES (see groq-service.ts)
 const FAST_PREFERENCE = ['openai/gpt-oss-20b', 'qwen/qwen3.8-27b', 'allam-2-7b']
 const QUALITY_PREFERENCE = ['openai/gpt-oss-120b', 'openai/gpt-oss-20b', 'qwen/qwen3.8-27b']
 const MODEL_CACHE_TTL_MS = 6 * 60 * 60 * 1000
@@ -63,10 +65,12 @@ beforeEach(() => {
   mockCreate.mockReset()
   mockModelList.mockReset()
   MockGroq.mockClear()
-  MockGroq.mockImplementation(() => ({
-    chat: { completions: { create: mockCreate } },
-    models: { list: mockModelList },
-  }))
+  MockGroq.mockImplementation(function () {
+    return {
+      chat: { completions: { create: mockCreate } },
+      models: { list: mockModelList },
+    }
+  })
   process.env.GROQ_API_KEY = 'test-groq-api-key'
 })
 

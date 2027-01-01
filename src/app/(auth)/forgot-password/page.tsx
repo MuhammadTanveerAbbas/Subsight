@@ -15,7 +15,6 @@ import {
   PrimaryButton,
   PrimaryLink,
   StatusView,
-  authMono,
 } from "@/components/auth/auth-ui";
 
 export default function ForgotPasswordPage() {
@@ -69,10 +68,9 @@ export default function ForgotPasswordPage() {
               subtitle="Enter your email to reset your password."
             />
             {error && <ErrorBanner msg={error} />}
-            <div className="flex flex-col gap-4">
+            <div className="flex flex-col gap-3">
               <AuthField
                 label="Email address"
-                Icon={Mail}
                 type="email"
                 placeholder="you@example.com"
                 value={email}
@@ -90,7 +88,7 @@ export default function ForgotPasswordPage() {
               </PrimaryButton>
             </div>
             <AuthFooter>
-              <p className="text-center text-[12.5px]" style={{ ...authMono, color: "var(--text3)" }}>
+              <p className="text-center text-[13px]" style={{ color: "var(--text3)" }}>
                 Remember your password?{" "}
                 <Link href="/sign-in" className="font-medium" style={{ color: "var(--green-ink)" }}>
                   Sign in

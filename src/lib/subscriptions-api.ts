@@ -50,12 +50,7 @@ export async function createSubscription(
     timeoutMs: 15_000,
   })
   if (!res.ok) {
-    const error = await parseApiError(res)
-    const err = new Error(error)
-    if (res.status === 403 && error.toLowerCase().includes('limit')) {
-      ;(err as Error & { upgrade?: boolean }).upgrade = true
-    }
-    throw err
+    throw new Error(await parseApiError(res))
   }
 }
 
@@ -70,12 +65,7 @@ export async function updateSubscription(
     timeoutMs: 15_000,
   })
   if (!res.ok) {
-    const error = await parseApiError(res)
-    const err = new Error(error)
-    if (res.status === 403 && error.toLowerCase().includes('pro')) {
-      ;(err as Error & { upgrade?: boolean }).upgrade = true
-    }
-    throw err
+    throw new Error(await parseApiError(res))
   }
 }
 

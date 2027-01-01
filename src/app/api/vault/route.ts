@@ -66,7 +66,7 @@ function trimOrNull(value: string | null | undefined, max: number): string | nul
 function badRequest(err: unknown) {
   if (err instanceof z.ZodError) {
     return Response.json(
-      { error: err.errors.map((e) => e.message).join(', ') },
+      { error: err.issues.map((e) => e.message).join(', ') },
       { status: 400 },
     )
   }

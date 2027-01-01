@@ -10,6 +10,7 @@ import React, {
   useEffect,
 } from "react";
 import type {
+  BillingCycle,
   Subscription,
   SpendingGoal,
   CustomCategory,
@@ -50,8 +51,8 @@ function useLocalStorage<T>(
           value instanceof Function ? value(storedValue) : value;
         setStoredValue(valueToStore);
         window.localStorage.setItem(key, JSON.stringify(valueToStore));
-      } catch (error: any) {
-        if (error?.name === "QuotaExceededError") {
+      } catch (error) {
+        if ((error as { name?: string })?.name === "QuotaExceededError") {
           window.dispatchEvent(new CustomEvent("subsight:quota-exceeded"));
         }
         logError(error, { key, operation: "localStorage.setItem" });
@@ -73,10 +74,6 @@ interface SubscriptionContextType {
   deleteSubscription: (id: string) => Promise<void>;
   importSubscriptions: (newSubscriptions: Subscription[]) => void;
   incrementUsage: (id: string) => Promise<void>;
-  upgradePromptOpen: boolean;
-  upgradePromptMessage: string;
-  showUpgradePrompt: (message?: string) => void;
-  dismissUpgradePrompt: () => void;
   spendingGoals: SpendingGoal[];
   addSpendingGoal: (goal: Omit<SpendingGoal, "id">) => void;
   updateSpendingGoal: (id: string, updates: Partial<SpendingGoal>) => void;
@@ -100,10 +97,6 @@ export function SubscriptionProvider({ children }: { children: ReactNode }) {
   const [subscriptions, setSubscriptions] = useState<Subscription[]>([]);
   const [loading, setLoading] = useState(true);
   const initialLoadDone = React.useRef(false);
-  const [upgradePromptOpen, setUpgradePromptOpen] = useState(false);
-  const [upgradePromptMessage, setUpgradePromptMessage] = useState(
-    "Upgrade to Pro for more features.",
-  );
   const [spendingGoals, setSpendingGoals] = useLocalStorage<SpendingGoal[]>(
     "spendingGoals",
     [],
@@ -150,7 +143,7 @@ export function SubscriptionProvider({ children }: { children: ReactNode }) {
         const { data, error } = await supabase
           .from("subscriptions")
           .select(
-            "id, name, provider, category, icon, start_date, billing_cycle, amount, currency, notes, active_status, auto_renew, reminder_enabled, reminder_days_before, next_renewal_date, last_reminder_sent, usage_count, last_used",
+            "id, name, provider, category, icon, start_date, billing_cycle, amount, currency, notes, active_status, auto_renew, reminder_enabled, reminder_days_before, next_renewal_date, last_reminder_sent, cancel_by_date, cancel_state, usage_count, last_used",
           )
           .eq("user_id", user.id)
           .order("created_at", { ascending: false });
@@ -165,9 +158,9 @@ export function SubscriptionProvider({ children }: { children: ReactNode }) {
             category: sub.category,
             icon: sub.icon,
             startDate: sub.start_date,
-            billingCycle: sub.billing_cycle as any,
+            billingCycle: sub.billing_cycle as BillingCycle,
             amount: Number(sub.amount),
-            currency: sub.currency as any,
+            currency: sub.currency as Currency,
             notes: sub.notes || "",
             activeStatus: sub.active_status,
             autoRenew: sub.auto_renew,
@@ -175,6 +168,8 @@ export function SubscriptionProvider({ children }: { children: ReactNode }) {
             reminderDaysBefore: sub.reminder_days_before ?? 3,
             nextRenewalDate: sub.next_renewal_date ?? null,
             lastReminderSent: sub.last_reminder_sent ?? null,
+            cancelByDate: sub.cancel_by_date ?? null,
+            cancelState: (sub.cancel_state as "none" | "planned" | "canceled" | null) ?? "none",
             usageCount: sub.usage_count,
             lastUsed: sub.last_used,
           }));
@@ -248,12 +243,6 @@ export function SubscriptionProvider({ children }: { children: ReactNode }) {
 
         await refetchSubscriptions();
       } catch (error) {
-        if ((error as Error & { upgrade?: boolean })?.upgrade) {
-          setUpgradePromptMessage(
-            "Email reminders are available on the Pro plan.",
-          );
-          setUpgradePromptOpen(true);
-        }
         logError(error, { context: "updateSubscription", id });
         throw error;
       }
@@ -375,13 +364,6 @@ export function SubscriptionProvider({ children }: { children: ReactNode }) {
       deleteSubscription,
       importSubscriptions,
       incrementUsage,
-      upgradePromptOpen,
-      upgradePromptMessage,
-      showUpgradePrompt: (message?: string) => {
-        if (message) setUpgradePromptMessage(message);
-        setUpgradePromptOpen(true);
-      },
-      dismissUpgradePrompt: () => setUpgradePromptOpen(false),
       spendingGoals,
       addSpendingGoal,
       updateSpendingGoal,
@@ -401,8 +383,6 @@ export function SubscriptionProvider({ children }: { children: ReactNode }) {
       deleteSubscription,
       importSubscriptions,
       incrementUsage,
-      upgradePromptOpen,
-      upgradePromptMessage,
       spendingGoals,
       addSpendingGoal,
       updateSpendingGoal,

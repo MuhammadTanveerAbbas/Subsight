@@ -57,5 +57,10 @@ export async function checkRateLimit(
   windowMs: number = 60000,
 ): Promise<{ success: boolean; limit: number; remaining: number; reset: number }> {
   const rl = getRatelimiter("default", limit, windowMs);
-  return rl.limit(identifier);
+  try {
+    return await rl.limit(identifier);
+  } catch {
+    // Redis configured but unreachable: keep a local limit, never fail the request.
+    return createFallback(limit, windowMs).limit(identifier);
+  }
 }

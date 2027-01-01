@@ -1,16 +1,19 @@
 "use client";
 
-import { useState, useEffect, useCallback, useRef } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { useAuth } from "@/contexts/auth-context";
 import { useSubscriptions } from "@/contexts/subscription-context";
 import { useToast } from "@/hooks/use-toast";
 import { applyTokens } from "@/lib/design-tokens";
 import {
-  Sun, Moon, Menu, Plus,
+  Sun, Moon, Plus,
   LayoutDashboard, CreditCard, Sparkles, Download,
   Settings, User, Receipt, MoreHorizontal, ChevronRight, Wallet,
-  ChartNoAxesCombined, CalendarDays,
+  ChartNoAxesCombined, CalendarDays, Compass, History,
 } from "lucide-react";
+import { Sidebar } from "@/components/admin-panel/sidebar";
+import { useSidebar } from "@/hooks/use-sidebar";
+import { useStore } from "@/hooks/use-store";
 import {
   DARK, LIGHT, NAV_GROUPS, NAV_BOTTOM, NAV_ALL,
   type TK, type T, type Sub, type SubStatus,
@@ -23,27 +26,14 @@ import { CalendarView }  from "./views/calendar-view";
 import { OverviewView }  from "./views/overview-view";
 import { SubsView }      from "./views/subs-view";
 import { AISummaryView } from "./views/ai-summary-view";
-import { AddView }       from "./views/add-view";
+import { AddView, type AddPrefill } from "./views/add-view";
 import { ExportView }    from "./views/export-view";
 import { SettingsView }  from "./views/settings-view";
 import { ProfileView }   from "./views/profile-view";
 import { VaultView }     from "./views/vault-view";
+import { DiscoverView, type CatalogAddPrefill } from "./views/discover-view";
+import { UpdatesView }   from "./views/updates-view";
 import BillingPage       from "./billing/page";
-
-/* ── Icon map used by sidebar links ───────────────────────────────────── */
-const ICON_MAP: Record<string, React.ElementType> = {
-  plan:          ChartNoAxesCombined,
-  calendar:      CalendarDays,
-  overview:      LayoutDashboard,
-  subscriptions: CreditCard,
-  "ai-summary":  Sparkles,
-  add:           Plus,
-  vault:         Wallet,
-  export:        Download,
-  billing:       Receipt,
-  settings:      Settings,
-  profile:       User,
-};
 
 /* ── Skeleton loader component ────────────────────────────────────────── */
 function Skeleton({ w = "100%", h = 16, r = 6 }: { w?: string | number; h?: number; r?: number }) {
@@ -154,21 +144,33 @@ function LoadingSkeleton({ t }: { t: T }) {
 
 export default function Dashboard() {
   const [emailSent, setEmailSent] = useState(false);
-  const { user, loading: authLoading } = useAuth();
+  const { user, profile, loading: authLoading, signOut, refreshProfile } = useAuth();
   const { subscriptions, loading: subsLoading, refetchSubscriptions } = useSubscriptions();
   const { toast: shadcnToast } = useToast();
   const [themeKey, setThemeKey] = useState<TK>("light");
   const [themeReady, setThemeReady] = useState(false);
   const [active, setActive] = useState("overview");
   const [vaultTab, setVaultTab] = useState<"items" | "analytics" | "settings">("items");
-  const [collapsed, setCollapsed] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
+  const [addPrefill, setAddPrefill] = useState<AddPrefill | null>(null);
   const [subs, setSubs] = useState<Sub[]>([]);
-  const [hoveredNav, setHoveredNav] = useState<string | null>(null);
-  const tooltipTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const sidebar = useStore(useSidebar, (x) => x);
+  const sidebarOpen = sidebar ? sidebar.getOpenState() : true;
   const t = themeKey === "dark" ? DARK : LIGHT;
 
   const loading = authLoading || subsLoading;
+
+  const showToast = useCallback(
+    (msg: string, type: "success" | "error" | "info" | "warning" = "success") => {
+      shadcnToast({
+        // Pass the type directly as the variant toast.tsx handles all four
+        variant: type as "success" | "error" | "info" | "warning",
+        description: msg,
+      });
+    },
+    [shadcnToast],
+  );
+
 
   /* ── Theme: read the stored value before applying tokens, so the
         skeleton paints in the right theme on the first frame ─────────── */
@@ -195,7 +197,8 @@ export default function Dashboard() {
         billingCycle: string | null; nextRenewalDate: string | null;
         activeStatus: boolean | null; autoRenew: boolean | null;
         currency: string | null; provider: string | null; notes: string | null;
-        cancel_by_date?: string | null; cancel_state?: string | null;
+        reminderEnabled?: boolean; reminderDaysBefore?: number | null;
+        cancelByDate?: string | null; cancelState?: "none" | "planned" | "canceled" | null;
       };
       return {
       id: s.id,
@@ -209,8 +212,10 @@ export default function Dashboard() {
       currency: s.currency || "USD",
       provider: s.provider || "",
       notes: s.notes || "",
-        cancelByDate: s.cancel_by_date ?? null,
-        cancelState: (s.cancel_state as Sub["cancelState"]) ?? "none",
+        cancelByDate: s.cancelByDate ?? null,
+        cancelState: s.cancelState ?? "none",
+        reminderEnabled: s.reminderEnabled ?? false,
+        reminderDaysBefore: (s.reminderDaysBefore as Sub["reminderDaysBefore"]) ?? 3,
       };
     });
     setSubs(mappedSubs);
@@ -224,171 +229,68 @@ export default function Dashboard() {
       const resolved = tab === "analytics" ? "overview" : tab;
       if (VALID_TABS.has(resolved)) setActive(resolved);
     }
-    if (params.get("upgraded") === "true") showToast("All features are available", "success");
-    if (tab || params.get("upgraded") === "true") window.history.replaceState({}, "", "/dashboard");
+    const checkout = params.get("checkout");
+    if (tab || checkout) window.history.replaceState({}, "", "/dashboard");
+
+    if (checkout === "canceled") {
+      showToast("Checkout canceled. No charge was made.", "info");
+    } else if (checkout === "success") {
+      let cancelled = false;
+      (async () => {
+        for (let attempt = 0; attempt < 8; attempt++) {
+          const updated = await refreshProfile();
+          if (cancelled) return;
+          if (updated?.subscription_tier === "pro") {
+            showToast("Welcome to Subsight Pro", "success");
+            return;
+          }
+          await new Promise((resolve) => setTimeout(resolve, 1500));
+        }
+        if (!cancelled) {
+          showToast("Payment received. Your Pro badge may take a moment to appear.", "info");
+        }
+      })();
+      return () => {
+        cancelled = true;
+      };
+    }
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  /* ── Tablet auto-collapse at ≤1024px ──────────────────────────────── */
-  useEffect(() => {
-    const mq = window.matchMedia("(max-width:1024px)");
-    const handler = (e: MediaQueryListEvent) => setCollapsed(e.matches);
-    setCollapsed(mq.matches);
-    mq.addEventListener("change", handler);
-    return () => mq.removeEventListener("change", handler);
-  }, []);
-
-  const showToast = useCallback(
-    (msg: string, type: "success" | "error" | "info" | "warning" = "success") => {
-      shadcnToast({
-        // Pass the type directly as the variant toast.tsx handles all four
-        variant: type as "success" | "error" | "info" | "warning",
-        description: msg,
-      });
-    },
-    [shadcnToast],
-  );
-
   const navTo = useCallback((id: string, tab?: string) => {
     setActive(id);
+    if (id !== "add") setAddPrefill(null);
     if (id === "vault") {
       setVaultTab(tab === "analytics" || tab === "settings" ? tab : "items");
     }
     setMoreOpen(false);
   }, []);
 
-  const SBW = collapsed ? 64 : 228;
-
-  /* ── Sidebar link ─────────────────────────────────────────────────── */
-  const SidebarLink = ({
-    id, label, Icon, section,
-  }: {
-    id: string; label: string; Icon: React.ElementType; section: "main" | "bottom";
-  }) => {
-    const isActive = active === id;
-    const isHovered = hoveredNav === id;
-
-    return (
-      <div style={{ position: "relative", padding: "2px 8px" }}>
-        <button
-          onClick={() => navTo(id)}
-          onMouseEnter={() => {
-            if (tooltipTimerRef.current) clearTimeout(tooltipTimerRef.current);
-            setHoveredNav(id);
-          }}
-          onMouseLeave={() => {
-            tooltipTimerRef.current = setTimeout(() => setHoveredNav(null), 100);
-          }}
-          aria-label={label}
-          aria-current={isActive ? "page" : undefined}
-          title={collapsed ? label : undefined}
-          style={{
-            width: "100%",
-            minHeight: 40,
-            display: "flex",
-            alignItems: "center",
-            gap: 12,
-            padding: collapsed ? "0 8px" : "0 12px",
-            justifyContent: collapsed ? "center" : "flex-start",
-            background: isActive ? t.greenDim : "transparent",
-            border: `1px solid ${isActive ? t.greenBorder : "transparent"}`,
-            cursor: "pointer",
-            color: isActive ? t.greenInk : isHovered ? t.text : t.text2,
-            transition: "background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease",
-            borderRadius: 8,
-            outline: "none",
-            textAlign: "left",
-          }}
-        >
-          <span
-            style={{
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              width: 24,
-              height: 24,
-              borderRadius: 6,
-              background: isActive ? t.greenDim : t.surface2,
-              border: `1px solid ${isActive ? t.greenBorder : "transparent"}`,
-              flexShrink: 0,
-            }}
-          >
-            <Icon size={17} strokeWidth={1.5} aria-hidden="true" />
-          </span>
-          {!collapsed && (
-            <span
-              style={{
-                fontSize: 13,
-                fontWeight: isActive ? 500 : 400,
-                whiteSpace: "nowrap",
-                overflow: "hidden",
-                textOverflow: "ellipsis",
-                minWidth: 0,
-                fontFamily: "var(--font-display)",
-              }}
-            >
-              {label}
-            </span>
-          )}
-        </button>
-
-        {collapsed && isHovered && (
-          <div
-            style={{
-              position: "absolute",
-              left: 72,
-              top: "50%",
-              transform: "translateY(-50%)",
-              background: t.surface,
-              border: `1px solid ${t.border2}`,
-              borderRadius: 8,
-              padding: "6px 12px",
-              fontSize: 12,
-              fontWeight: 500,
-              color: t.text,
-              fontFamily: "var(--font-display)",
-              whiteSpace: "nowrap",
-              zIndex: 200,
-              boxShadow: `0 2px 8px ${t.shadow}`,
-              pointerEvents: "none",
-            }}
-          >
-            {label}
-            <span
-              style={{
-                position: "absolute",
-                left: -5,
-                top: "50%",
-                transform: "translateY(-50%) rotate(45deg)",
-                width: 8,
-                height: 8,
-                background: t.surface,
-                border: `1px solid ${t.border2}`,
-                borderRight: "none",
-                borderTop: "none",
-              }}
-            />
-          </div>
-        )}
-      </div>
-    );
-  };
-
   /* ── Render view with skeleton loader ─────────────────────────────── */
   const renderView = () => {
-    if (loading) return <LoadingSkeleton t={t} />;
+    const independent = active === "discover" || active === "updates";
+    if (loading && !independent) return <LoadingSkeleton t={t} />;
     switch (active) {
       case "plan":          return <PlanView t={t} subs={subs} />;
       case "calendar":      return <CalendarView t={t} subs={subs} />;
       case "overview":      return <OverviewView t={t} subs={subs} onNav={navTo} />;
       case "subscriptions": return <SubsView t={t} subs={subs} setSubs={setSubs} onAdd={() => navTo("add")} toast={showToast} />;
       case "ai-summary":    return <AISummaryView t={t} subs={subs} />;
-      case "add":           return <AddView t={t} onSuccess={async () => { await refetchSubscriptions(); navTo("subscriptions"); }} toast={showToast} />;
+      case "discover":      return (
+        <DiscoverView
+          t={t}
+          canRate={!!user}
+          onAdd={(prefill: CatalogAddPrefill) => { setAddPrefill(prefill); navTo("add"); }}
+          toast={showToast}
+        />
+      );
+      case "updates":       return <UpdatesView t={t} />;
+      case "add":           return <AddView t={t} initial={addPrefill ?? undefined} onSuccess={async () => { await refetchSubscriptions(); navTo("subscriptions"); }} toast={showToast} />;
       case "vault":         return <VaultView t={t} toast={showToast} initialTab={vaultTab} />;
       case "export":        return <ExportView t={t} subs={subs} toast={showToast} onNav={navTo} />;
       case "settings":      return <SettingsView t={t} toast={showToast} onNav={navTo} />;
-      case "billing":       return <BillingPage />;
-      case "profile":       return <ProfileView t={t} toast={showToast} />;
+      case "billing":       return <BillingPage t={t} toast={showToast} />;
+      case "profile":       return <ProfileView t={t} toast={showToast} onNav={navTo} />;
       default:              return <OverviewView t={t} subs={subs} onNav={navTo} />;
     }
   };
@@ -396,136 +298,28 @@ export default function Dashboard() {
   const activeMonthly = subs.filter((s) => s.status === "active").reduce((a, s) => a + s.amount, 0);
   const activeLabel = NAV_ALL.find((n) => n.id === active)?.label || "Dashboard";
 
-  /* ── Sidebar inner content (desktop only) ─────────────────────────── */
-  const groupLabel: React.CSSProperties = {
-    fontSize: 12,
-    fontWeight: 500,
-    color: t.text3,
-    fontFamily: "var(--font-display)",
-    padding: "12px 20px 6px",
-  };
-
-  const SidebarContent = () => (
-    <>
-      {/* Wordmark */}
-      <div
-        style={{
-          height: 64,
-          display: "flex",
-          alignItems: "center",
-          padding: collapsed ? "0" : "0 12px",
-          justifyContent: collapsed ? "center" : "flex-start",
-          gap: 12,
-          borderBottom: `1px solid ${t.border}`,
-          flexShrink: 0,
-        }}
-      >
-        <img
-          src="/Subsight.png"
-          alt=""
-          width={32}
-          height={32}
-          style={{ display: "block", borderRadius: 8, flexShrink: 0 }}
-        />
-        {!collapsed && (
-          <span
-            style={{
-              fontFamily: "var(--font-display)",
-              fontSize: 17,
-              fontWeight: 500,
-              color: t.text,
-              whiteSpace: "nowrap",
-            }}
-          >
-            Subsight
-          </span>
-        )}
-      </div>
-
-      <nav data-lenis-prevent style={{ flex: 1, padding: "8px 0", overflowY: "auto", overflowX: "hidden" }} role="navigation" aria-label="Main navigation">
-        {NAV_GROUPS.map((group, gi) => (
-          <div key={group.label}>
-            {gi > 0 && (
-              <div style={{ height: 1, background: t.border, margin: "12px 20px 4px" }} />
-            )}
-            {!collapsed && <div style={groupLabel}>{group.label}</div>}
-            {group.items.map((item) => (
-              <SidebarLink key={item.id} section="main" {...item} />
-            ))}
-          </div>
-        ))}
-      </nav>
-
-      <div style={{ padding: "8px 0", borderTop: `1px solid ${t.border}`, flexShrink: 0 }}>
-        {!collapsed && <div style={groupLabel}>Account</div>}
-        {NAV_BOTTOM.map((item) => (
-          <SidebarLink key={item.id} section="bottom" {...item} />
-        ))}
-      </div>
-
-      <div style={{ padding: "8px", borderTop: `1px solid ${t.border}`, flexShrink: 0 }}>
-        <button
-          onClick={() => setCollapsed((c) => !c)}
-          aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-          style={{
-            width: "100%",
-            minHeight: 40,
-            display: "flex",
-            alignItems: "center",
-            justifyContent: collapsed ? "center" : "flex-start",
-            gap: 12,
-            padding: collapsed ? "0 8px" : "0 12px",
-            background: "transparent",
-            border: `1px solid ${t.border}`,
-            borderRadius: 8,
-            cursor: "pointer",
-            color: t.text3,
-            transition: "background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease",
-          }}
-          onMouseEnter={(e) => {
-            const el = e.currentTarget as HTMLElement;
-            el.style.color = t.text;
-            el.style.borderColor = t.border2;
-            el.style.background = t.surface2;
-          }}
-          onMouseLeave={(e) => {
-            const el = e.currentTarget as HTMLElement;
-            el.style.color = t.text3;
-            el.style.borderColor = t.border;
-            el.style.background = "transparent";
-          }}
-        >
-          <span style={{ display: "flex", width: 24, height: 24, borderRadius: 6, background: t.surface2, alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
-            <Menu size={17} strokeWidth={1.5} aria-hidden="true" />
-          </span>
-          {!collapsed && (
-            <span style={{ fontSize: 13, fontFamily: "var(--font-display)", fontWeight: 400, whiteSpace: "nowrap" }}>
-              Collapse
-            </span>
-          )}
-        </button>
-      </div>
-    </>
-  );
 
   /* ── Bottom nav items for mobile ──────────────────────────────────── */
   /* Primary 4 tabs + an "Add" FAB-style centre button */
   const MOB_PRIMARY = [
-    { id: "overview",      label: "Home",   Icon: LayoutDashboard },
-    { id: "subscriptions", label: "Subs",   Icon: CreditCard },
-    { id: "add",           label: "Add",    Icon: Plus },
-    { id: "vault",         label: "Vault",  Icon: Wallet },
-    { id: "more",          label: "More",   Icon: MoreHorizontal },
+    { id: "overview",      label: "Home",   Icon: LayoutDashboard, color: "text-muted-foreground" },
+    { id: "subscriptions", label: "Subs",   Icon: CreditCard, color: "text-muted-foreground" },
+    { id: "add",           label: "Add",    Icon: Plus, color: "text-muted-foreground" },
+    { id: "vault",         label: "Vault",  Icon: Wallet, color: "text-muted-foreground" },
+    { id: "more",          label: "More",   Icon: MoreHorizontal, color: "text-muted-foreground" },
   ] as const;
 
   /* Items that appear in the More sheet */
   const MOB_MORE = [
-    { id: "plan",       label: "Plan",       Icon: ChartNoAxesCombined },
-    { id: "calendar",   label: "Calendar",   Icon: CalendarDays },
-    { id: "ai-summary", label: "AI summary", Icon: Sparkles },
-    { id: "export",     label: "Export",     Icon: Download },
-    { id: "settings",   label: "Settings",   Icon: Settings },
-    { id: "profile",    label: "Profile",    Icon: User },
+    { id: "discover",   label: "Discover",   Icon: Compass, color: "text-muted-foreground" },
+    { id: "updates",    label: "Updates",    Icon: History, color: "text-muted-foreground" },
+    { id: "plan",       label: "Plan",       Icon: ChartNoAxesCombined, color: "text-muted-foreground" },
+    { id: "calendar",   label: "Calendar",   Icon: CalendarDays, color: "text-muted-foreground" },
+    { id: "ai-summary", label: "AI summary", Icon: Sparkles, color: "text-muted-foreground" },
+    { id: "export",     label: "Export",     Icon: Download, color: "text-muted-foreground" },
+    { id: "billing",    label: "Billing",    Icon: Receipt, color: "text-muted-foreground" },
+    { id: "settings",   label: "Settings",   Icon: Settings, color: "text-muted-foreground" },
+    { id: "profile",    label: "Profile",    Icon: User, color: "text-muted-foreground" },
   ] as const;
 
   /* Is the active tab one of the "More" items? */
@@ -554,18 +348,18 @@ export default function Dashboard() {
         input,select,textarea{color-scheme:${themeKey};font-family:var(--font-mono),'Courier New',monospace}
         button:focus-visible{outline:2px solid var(--green);outline-offset:2px}
         a:focus-visible{outline:2px solid var(--green);outline-offset:2px}
-        .sidebar-desk{display:flex!important}
+        @media(max-width:1023px){
+          .main-pad{padding-bottom:88px!important}
+          .mob-bottom-nav{display:flex!important}
+          .mob-logo{display:block!important}
+          .topbar-add-btn{display:none!important}
+        }
         @media(max-width:820px){ .kpi-grid{grid-template-columns:1fr 1fr!important} }
         @media(max-width:768px){
-          .sidebar-desk{display:none!important}
-          .main-content-wrap{margin-left:0!important;width:100%!important}
           .main-pad{padding:16px 16px 88px!important}
           .add-grid{grid-template-columns:1fr!important}
           .header-pad{padding:0 16px!important}
           .email-verify-banner{display:none!important}
-          .topbar-add-btn{display:none!important}
-          .mob-bottom-nav{display:flex!important}
-          .mob-logo{display:block!important}
         }
         @media(max-width:900px){ .cal-layout{grid-template-columns:1fr!important} }
         @media(max-width:640px){
@@ -580,27 +374,14 @@ export default function Dashboard() {
         }
       `}</style>
 
-      {/* ── Desktop Sidebar ──────────────────────────────────────────── */}
-      <aside
-        className="sidebar-desk"
-        style={{
-          width: SBW,
-          minHeight: "100vh",
-          background: t.sidebarBg,
-          borderRight: `1px solid ${t.border}`,
-          flexDirection: "column",
-          position: "fixed",
-          left: 0,
-          top: 0,
-          bottom: 0,
-          zIndex: 50,
-          overflow: "visible",
-          flexShrink: 0,
-          display: "flex",
-        }}
-      >
-        <SidebarContent />
-      </aside>
+      {/* ── Desktop Sidebar (shadcn-ui-sidebar, adapted) ─────────────── */}
+      <Sidebar
+        groups={NAV_GROUPS}
+        bottomItems={NAV_BOTTOM}
+        active={active}
+        onNavigate={navTo}
+        onSignOut={signOut}
+      />
 
       {/* ── More Sheet Overlay (mobile) ──────────────────────────────── */}
       {moreOpen && (
@@ -646,10 +427,11 @@ export default function Dashboard() {
                   onClick={() => { navTo(item.id); }}
                   style={{
                     width: "100%",
+                    minHeight: 44,
                     display: "flex",
                     alignItems: "center",
                     gap: 12,
-                    padding: "8px 12px",
+                    padding: "11px 12px",
                     background: isActive ? t.surface2 : "transparent",
                     border: "none",
                     borderRadius: 8,
@@ -667,7 +449,7 @@ export default function Dashboard() {
                       width: 20, height: 20, flexShrink: 0,
                     }}
                   >
-                    <item.Icon size={16} strokeWidth={1.5} />
+                    <item.Icon size={16} strokeWidth={1.5} className={item.color} />
                   </span>
                   <span style={{ flex: 1, fontSize: 14, fontWeight: isActive ? 500 : 400, fontFamily: "var(--font-display)" }}>
                     {item.label}
@@ -682,10 +464,9 @@ export default function Dashboard() {
 
       {/* ── Main Content ─────────────────────────────────────────────── */}
       <div
-        className="main-content-wrap"
+        className={`main-content-wrap transition-[margin-left] ease-in-out duration-300 ${sidebarOpen ? "lg:ml-72" : "lg:ml-[90px]"}`}
         style={{
           flex: 1,
-          marginLeft: SBW,
           minHeight: "100vh",
           display: "flex",
           flexDirection: "column",
@@ -713,7 +494,7 @@ export default function Dashboard() {
           <div style={{ display: "flex", alignItems: "center", gap: 12, minWidth: 0 }}>
             {/* Mobile logo (visible only on mobile since sidebar is hidden) */}
             <img
-              src="/Subsight.png"
+              src="/images/logo.png"
               className="brand-mark mob-logo"
               alt="Subsight"
               width={28}
@@ -743,6 +524,27 @@ export default function Dashboard() {
           </div>
 
           <div style={{ display: "flex", alignItems: "center", gap: 8, flexShrink: 0 }}>
+            {/* Pro badge */}
+            {profile?.subscription_tier === "pro" && (
+              <button
+                onClick={() => navTo("billing")}
+                title="Subsight Pro. Open billing."
+                aria-label="Subsight Pro, open billing"
+                style={{
+                  display: "flex", alignItems: "center", gap: 5,
+                  minHeight: 30, padding: "0 10px",
+                  background: t.greenDim, color: t.greenInk,
+                  border: `1px solid ${t.greenBorder}`, borderRadius: 999,
+                  fontSize: 12, fontWeight: 500,
+                  fontFamily: "var(--font-display)", cursor: "pointer",
+                  flexShrink: 0,
+                }}
+              >
+                <Sparkles size={12} strokeWidth={1.7} aria-hidden="true" />
+                Pro
+              </button>
+            )}
+
             {/* Email verify banner */}
             {user && !user.emailConfirmed && (
               <div
@@ -878,7 +680,6 @@ export default function Dashboard() {
                 minWidth: 52,
                 position: "relative",
                 transition: "background-color 0.15s ease",
-                outline: "none",
               }}
             >
               {isAdd ? (
@@ -920,14 +721,13 @@ export default function Dashboard() {
                           inset: 0,
                           borderRadius: 8,
                           background: t.greenDim,
-                          border: `1px solid ${t.greenBorder}`,
                         }}
                       />
                     )}
                     <item.Icon
                       size={16}
                       strokeWidth={1.5}
-                      color={isActive ? t.greenInk : t.text3}
+                      className={item.color}
                       style={{ position: "relative", zIndex: 1 }}
                     />
                   </span>

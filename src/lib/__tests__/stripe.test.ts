@@ -1,6 +1,10 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 
-const mockStripeConstructor = vi.fn()
+let stripeInstance: unknown = {}
+
+const mockStripeConstructor = vi.fn(function () {
+  return stripeInstance
+})
 
 vi.mock('stripe', () => ({
   default: mockStripeConstructor,
@@ -9,6 +13,7 @@ vi.mock('stripe', () => ({
 beforeEach(() => {
   vi.resetModules()
   vi.clearAllMocks()
+  stripeInstance = {}
   delete process.env.STRIPE_SECRET_KEY
 })
 
@@ -19,14 +24,14 @@ afterEach(() => {
 describe('getStripe', () => {
   it('returns a Stripe instance with valid key', async () => {
     process.env.STRIPE_SECRET_KEY = 'sk_test_abc123'
-    mockStripeConstructor.mockReturnValue({ test: 'stripe-instance' })
+    stripeInstance = { test: 'stripe-instance' }
 
     const { getStripe } = await import('../stripe')
     const stripe = getStripe()
 
     expect(stripe).toEqual({ test: 'stripe-instance' })
     expect(mockStripeConstructor).toHaveBeenCalledWith('sk_test_abc123', {
-      apiVersion: '2025-02-24.acacia',
+      apiVersion: '2026-12-16.endive',
     })
   })
 
@@ -45,7 +50,7 @@ describe('getStripe', () => {
 
   it('returns singleton instance on second call', async () => {
     process.env.STRIPE_SECRET_KEY = 'sk_test_abc123'
-    mockStripeConstructor.mockReturnValue({ singleton: true })
+    stripeInstance = { singleton: true }
 
     const { getStripe } = await import('../stripe')
     const first = getStripe()
@@ -57,14 +62,14 @@ describe('getStripe', () => {
 
   it('passes correct apiVersion to Stripe constructor', async () => {
     process.env.STRIPE_SECRET_KEY = 'sk_test_xyz'
-    mockStripeConstructor.mockReturnValue({})
+    stripeInstance = {}
 
     const { getStripe } = await import('../stripe')
     getStripe()
 
     expect(mockStripeConstructor).toHaveBeenCalledWith(
       expect.any(String),
-      expect.objectContaining({ apiVersion: '2025-02-24.acacia' }),
+      expect.objectContaining({ apiVersion: '2026-12-16.endive' }),
     )
   })
 })

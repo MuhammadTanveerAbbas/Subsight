@@ -88,6 +88,9 @@ export function PlanView({ t, subs }: { t: T; subs: Sub[] }) {
     () => buildForecast(scenarioSubs, vault, settings.monthlyBudget),
     [scenarioSubs, vault, settings.monthlyBudget],
   );
+  // Snapshot once per render so cancel-by day counts stay stable for this paint.
+  // eslint-disable-next-line react-hooks/purity -- intentional wall-clock snapshot
+  const nowMs = Date.now();
   const currency = settings.currency || "USD";
 
   const toggleExclude = (id: string) => {
@@ -230,7 +233,7 @@ export function PlanView({ t, subs }: { t: T; subs: Sub[] }) {
               <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
                 {forecast.plannedCancellations.map((sub) => {
                   const days = sub.cancelByDate
-                    ? Math.ceil((new Date(sub.cancelByDate).getTime() - Date.now()) / 86400000)
+                    ? Math.ceil((new Date(sub.cancelByDate).getTime() - nowMs) / 86400000)
                     : null;
                   return (
                     <div key={sub.id} style={{ display: "flex", gap: 8, fontSize: 12, color: t.text2 }}>

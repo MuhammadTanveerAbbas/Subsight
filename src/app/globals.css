@@ -7,6 +7,29 @@
   --font-mono: var(--font-jetbrains-mono), 'Courier New', monospace;
 }
 
+/* Icon hues: varied per meaning, never used alone to carry meaning. */
+:root {
+  --icon-blue: #2563eb;
+  --icon-green: #15803d;
+  --icon-orange: #c2410c;
+  --icon-red: #dc2626;
+  --icon-amber: #b45309;
+  --icon-teal: #0f766e;
+  --icon-sky: #0369a1;
+  --icon-pink: #be185d;
+}
+.dark,
+[data-theme="dark"] {
+  --icon-blue: #60a5fa;
+  --icon-green: #4ade80;
+  --icon-orange: #fb923c;
+  --icon-red: #f87171;
+  --icon-amber: #fbbf24;
+  --icon-teal: #2dd4bf;
+  --icon-sky: #38bdf8;
+  --icon-pink: #f472b6;
+}
+
 /* Custom design tokens. White is the default, dark is an explicit override. */
 :root {
   --bg: #ffffff;
@@ -82,7 +105,6 @@
     --accent-foreground: 0 0% 100%;
     --destructive: 0 72% 45%;
     --destructive-foreground: 0 0% 100%;
-    --border: 0 0% 83%;
     --input: 0 0% 83%;
     --ring: 142 50% 45%;
     --radius: 0.5rem;
@@ -110,7 +132,6 @@
     --accent-foreground: 0 0% 100%;
     --destructive: 0 62.8% 30.6%;
     --destructive-foreground: 0 0% 98%;
-    --border: 0 0% 20%;
     --input: 0 0% 20%;
     --ring: 0 0% 30%;
     --chart-1: 142 76% 36%;

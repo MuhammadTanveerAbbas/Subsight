@@ -21,10 +21,3 @@ export function LoadingProvider({ children }: { children: ReactNode }) {
   );
 }
 
-export function useLoading() {
-  const context = useContext(LoadingContext);
-  if (context === undefined) {
-    throw new Error("useLoading must be used within a LoadingProvider");
-  }
-  return context;
-}

@@ -21,6 +21,8 @@ export interface Sub {
   priceHistory?: PricePoint[];
   cancelByDate?: string | null;
   cancelState?: "none" | "planned" | "canceled";
+  reminderEnabled?: boolean;
+  reminderDaysBefore?: 1 | 3 | 7 | 14;
 }
 
 export type TK = "dark" | "light";

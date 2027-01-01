@@ -13,7 +13,7 @@ export function calculateNextRenewalDate(
   const today = new Date()
   today.setHours(0, 0, 0, 0)
 
-  let next = new Date(start)
+  const next = new Date(start)
   let iterations = 0
 
   // Advance `next` until it is strictly in the future (after today)
@@ -45,7 +45,7 @@ export function calculateNextRenewalDate(
   return next
 }
 
-export function getDaysUntilRenewal(renewalDate: Date): number {
+function getDaysUntilRenewal(renewalDate: Date): number {
   const today = new Date()
   today.setHours(0, 0, 0, 0)
   const renewal = new Date(renewalDate)
