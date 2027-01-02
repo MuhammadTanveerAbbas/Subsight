@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import {
   ArrowUpRight,
   Check,
+  ChevronDown,
   Compass,
   Github,
   Plus,
@@ -49,6 +50,69 @@ const ADD_CATEGORY: Record<string, string> = {
   media: "Streaming",
   other: "Other",
 };
+
+function getHostname(url: string | null): string | null {
+  if (!url) return null;
+  try {
+    return new URL(url.startsWith("http") ? url : `https://${url}`).hostname;
+  } catch {
+    return null;
+  }
+}
+
+function BrandIcon({
+  name,
+  logoUrl,
+  website,
+  t,
+  size = 32,
+}: {
+  name: string;
+  logoUrl: string | null;
+  website: string | null;
+  t: T;
+  size?: number;
+}) {
+  const [failed, setFailed] = useState(false);
+  const host = getHostname(website);
+  const src = !failed
+    ? (logoUrl || (host ? `https://www.google.com/s2/favicons?domain=${encodeURIComponent(host)}&sz=64` : null))
+    : null;
+
+  return (
+    <div
+      style={{
+        width: size,
+        height: size,
+        borderRadius: 8,
+        border: `1px solid ${t.border}`,
+        background: t.surface2,
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        overflow: "hidden",
+        flexShrink: 0,
+      }}
+    >
+      {src ? (
+        <img
+          src={src}
+          alt=""
+          width={size - 10}
+          height={size - 10}
+          loading="lazy"
+          referrerPolicy="no-referrer"
+          onError={() => setFailed(true)}
+          style={{ width: size - 10, height: size - 10, objectFit: "contain", borderRadius: 4 }}
+        />
+      ) : (
+        <span style={{ fontSize: 13, fontWeight: 600, color: t.greenInk, fontFamily: "var(--font-display)" }}>
+          {(name[0] ?? "?").toUpperCase()}
+        </span>
+      )}
+    </div>
+  );
+}
 
 function money(amount: number, currency: string | null): string {
   try {
@@ -100,6 +164,7 @@ export function DiscoverView({
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("");
   const [sort, setSort] = useState<"name" | "stars" | "rating">("name");
+  const [sortOpen, setSortOpen] = useState(false);
   const [items, setItems] = useState<CatalogItem[]>([]);
   const [total, setTotal] = useState(0);
   const [categories, setCategories] = useState<CatalogCategory[]>([]);
@@ -237,7 +302,7 @@ export function DiscoverView({
       <div style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between", gap: 12, flexWrap: "wrap" }}>
         <div>
           <h2 style={{ fontSize: 22, fontWeight: 500, color: t.text, fontFamily: "var(--font-display)", letterSpacing: 0 }}>
-            Discover software
+            Discover Subscriptions
           </h2>
           <p style={{ ...smallLabel, color: t.text3, marginTop: 4 }}>
             Search real tools, compare what you get, and add the ones you use.
@@ -280,16 +345,93 @@ export function DiscoverView({
               {item.name}
             </button>
           ))}
-          <select
-            value={sort}
-            onChange={(e) => setSort(e.target.value as typeof sort)}
-            aria-label="Sort software"
-            style={{ marginLeft: "auto", width: "auto", padding: "6px 28px 6px 10px", fontSize: 12, borderRadius: 999 }}
-          >
-            <option value="name">Name</option>
-            <option value="stars">Most stars</option>
-            <option value="rating">Best rated</option>
-          </select>
+          <div style={{ position: "relative", marginLeft: "auto" }}>
+            <button
+              type="button"
+              onClick={() => setSortOpen((o) => !o)}
+              aria-haspopup="listbox"
+              aria-expanded={sortOpen}
+              aria-label="Sort software"
+              style={{
+                display: "inline-flex", alignItems: "center", gap: 6,
+                padding: "6px 12px", fontSize: 12, fontWeight: 500,
+                borderRadius: 999, border: `1px solid ${sortOpen ? t.border2 : t.border}`,
+                background: t.surface, color: t.text, cursor: "pointer",
+                fontFamily: "var(--font-display)",
+                transition: "border-color 0.15s ease, background-color 0.15s ease",
+              }}
+            >
+              <span>{sort === "name" ? "Name" : sort === "stars" ? "Most stars" : "Best rated"}</span>
+              <ChevronDown
+                size={13}
+                style={{
+                  color: t.text3,
+                  transform: sortOpen ? "rotate(180deg)" : "none",
+                  transition: "transform 0.15s ease",
+                }}
+              />
+            </button>
+            {sortOpen && (
+              <>
+                <div
+                  onClick={() => setSortOpen(false)}
+                  style={{ position: "fixed", inset: 0, zIndex: 40 }}
+                />
+                <div
+                  role="listbox"
+                  aria-label="Sort options"
+                  style={{
+                    position: "absolute", right: 0, top: "calc(100% + 6px)", zIndex: 50,
+                    minWidth: 148, padding: 4, borderRadius: 10,
+                    background: t.bg, border: `1px solid ${t.border2}`,
+                    boxShadow: `0 10px 28px ${t.shadow}`,
+                    display: "flex", flexDirection: "column", gap: 2,
+                  }}
+                >
+                  {(
+                    [
+                      { id: "name", label: "Name" },
+                      { id: "stars", label: "Most stars" },
+                      { id: "rating", label: "Best rated" },
+                    ] as const
+                  ).map((opt) => {
+                    const active = sort === opt.id;
+                    return (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        role="option"
+                        aria-selected={active}
+                        onClick={() => {
+                          setSort(opt.id);
+                          setSortOpen(false);
+                        }}
+                        style={{
+                          display: "flex", alignItems: "center", justifyContent: "space-between",
+                          gap: 8, width: "100%", padding: "7px 10px", borderRadius: 7,
+                          border: "none", cursor: "pointer", textAlign: "left",
+                          fontSize: 12.5, fontFamily: "var(--font-display)",
+                          fontWeight: active ? 500 : 400,
+                          background: active ? t.greenDim : "transparent",
+                          color: active ? t.greenInk : t.text2,
+                          transition: "background-color 0.12s ease, color 0.12s ease",
+                        }}
+                        onMouseEnter={(e) => {
+                          if (!active) (e.currentTarget as HTMLElement).style.background = t.surface2;
+                        }}
+                        onMouseLeave={(e) => {
+                          if (!active) (e.currentTarget as HTMLElement).style.background = "transparent";
+                        }}
+                      >
+                        <span>{opt.label}</span>
+                        {active && <Check size={13} />}
+                      </button>
+                    );
+                  })}
+                </div>
+              </>
+            )}
+          </div>
         </div>
       </div>
 
@@ -308,10 +450,38 @@ export function DiscoverView({
       ) : error ? null : items.length === 0 ? (
         <div style={{ border: `1px dashed ${t.border}`, borderRadius: 12, padding: "40px 20px", textAlign: "center" }}>
           <Compass size={22} style={{ color: t.text3, margin: "0 auto 10px" }} aria-hidden="true" />
-          <p style={{ fontSize: 14, fontWeight: 500, color: t.text }}>No tools here yet</p>
-          <p style={{ ...smallLabel, color: t.text3, marginTop: 4, maxWidth: 340, marginInline: "auto", lineHeight: 1.6 }}>
-            The catalog fills itself from open sources on a schedule. Try another search or clear the filters.
+          <p style={{ fontSize: 14, fontWeight: 500, color: t.text }}>
+            {query.trim() ? `No match for "${query.trim()}" yet` : "No tools here yet"}
           </p>
+          <p style={{ ...smallLabel, color: t.text3, marginTop: 4, maxWidth: 360, marginInline: "auto", lineHeight: 1.6 }}>
+            {query.trim()
+              ? "You can add any platform directly to your subscriptions right now."
+              : "The catalog fills itself from open sources on a schedule. Try another search or clear the filters."}
+          </p>
+          {query.trim() && (
+            <button
+              onClick={() =>
+                onAdd({
+                  name: query.trim(),
+                  amount: "",
+                  cycle: "monthly",
+                  provider: query.trim(),
+                  category: "Other",
+                  notes: "",
+                  currency: "USD",
+                })
+              }
+              style={{
+                display: "inline-flex", alignItems: "center", gap: 6,
+                marginTop: 14, background: t.green, color: "#0a0a0a",
+                border: "none", borderRadius: 8, padding: "8px 14px",
+                fontSize: 12.5, fontWeight: 500, cursor: "pointer",
+                fontFamily: "var(--font-display)",
+              }}
+            >
+              <Plus size={14} /> Add {query.trim()}
+            </button>
+          )}
         </div>
       ) : (
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(230px,1fr))", gap: 12 }}>
@@ -327,13 +497,16 @@ export function DiscoverView({
                 }}
               >
                 <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 8 }}>
-                  <div style={{ minWidth: 0 }}>
-                    <h3 style={{ fontSize: 14, fontWeight: 500, color: t.text, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-                      {item.name}
-                    </h3>
-                    <p style={{ ...smallLabel, color: t.text3, marginTop: 2 }}>
-                      {item.catalog_categories?.name ?? "Uncategorized"}
-                    </p>
+                  <div style={{ display: "flex", alignItems: "center", gap: 10, minWidth: 0 }}>
+                    <BrandIcon name={item.name} logoUrl={item.logo_url} website={item.website} t={t} />
+                    <div style={{ minWidth: 0 }}>
+                      <h3 style={{ fontSize: 14, fontWeight: 500, color: t.text, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                        {item.name}
+                      </h3>
+                      <p style={{ ...smallLabel, color: t.text3, marginTop: 2 }}>
+                        {item.catalog_categories?.name ?? "Uncategorized"}
+                      </p>
+                    </div>
                   </div>
                   <button
                     onClick={() => toggleSelected(item.id)}
@@ -472,7 +645,10 @@ export function DiscoverView({
                     <th scope="col" style={{ textAlign: "left", padding: "8px 10px", color: t.text3, fontWeight: 400, width: 110 }}>Criterion</th>
                     {compare.items.map((item) => (
                       <th key={item.id} scope="col" style={{ textAlign: "left", padding: "8px 10px", color: t.text, fontWeight: 500 }}>
-                        {item.name}
+                        <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                          <BrandIcon name={item.name} logoUrl={item.logo_url} website={item.website} t={t} size={24} />
+                          <span>{item.name}</span>
+                        </div>
                       </th>
                     ))}
                   </tr>
@@ -549,11 +725,14 @@ export function DiscoverView({
             background: t.bg, border: `1px solid ${t.border}`, borderRadius: 14, padding: 18,
           }}>
             <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 10, marginBottom: 10 }}>
-              <div>
-                <h3 style={{ fontSize: 17, fontWeight: 500, color: t.text }}>{detail.name}</h3>
-                <p style={{ ...smallLabel, color: t.text3, marginTop: 2 }}>
-                  {detail.catalog_categories?.name ?? "Uncategorized"} · imported from {detail.source}
-                </p>
+              <div style={{ display: "flex", alignItems: "center", gap: 10, minWidth: 0 }}>
+                <BrandIcon name={detail.name} logoUrl={detail.logo_url} website={detail.website} t={t} size={36} />
+                <div style={{ minWidth: 0 }}>
+                  <h3 style={{ fontSize: 17, fontWeight: 500, color: t.text }}>{detail.name}</h3>
+                  <p style={{ ...smallLabel, color: t.text3, marginTop: 2 }}>
+                    {detail.catalog_categories?.name ?? "Uncategorized"} · imported from {detail.source}
+                  </p>
+                </div>
               </div>
               <button onClick={() => setDetail(null)} aria-label="Close details" style={{ background: "none", border: "none", color: t.text3, cursor: "pointer", padding: 4 }}>
                 <X size={16} />

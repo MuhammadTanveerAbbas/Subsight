@@ -45,6 +45,8 @@ export function Safari({
       className={`relative inline-block w-full align-middle leading-none ${className ?? ""}`}
       style={{
         aspectRatio: `${SAFARI_WIDTH}/${SAFARI_HEIGHT}`,
+        borderRadius: 12,
+        boxShadow: "0 24px 60px -18px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(128, 128, 128, 0.14)",
         ...style,
       }}
       {...props}
@@ -147,20 +149,23 @@ export function Safari({
           <circle
             cx="27"
             cy="25"
-            r="6"
-            fill={frameColor}
+            r="5.5"
+            fill="#ff5f57"
+            opacity="0.85"
           />
           <circle
             cx="47"
             cy="25"
-            r="6"
-            fill={frameColor}
+            r="5.5"
+            fill="#febc2e"
+            opacity="0.85"
           />
           <circle
             cx="67"
             cy="25"
-            r="6"
-            fill={frameColor}
+            r="5.5"
+            fill="#28c840"
+            opacity="0.85"
           />
           <path
             d="M286 17C286 13.6863 288.686 11 292 11H946C949.314 11 952 13.6863 952 17V35C952 38.3137 949.314 41 946 41H292C288.686 41 286 38.3137 286 35V17Z"

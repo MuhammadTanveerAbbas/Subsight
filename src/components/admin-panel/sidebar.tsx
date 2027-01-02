@@ -36,7 +36,7 @@ export function Sidebar({
     <aside
       className={cn(
         "fixed top-0 left-0 z-30 h-screen hidden lg:flex flex-col border-r bg-background transition-[width] ease-in-out duration-300",
-        !getOpenState() ? "w-[90px]" : "w-72",
+        !getOpenState() ? "w-[72px]" : "w-60",
         settings.disabled && "hidden"
       )}
     >

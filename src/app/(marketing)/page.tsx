@@ -201,44 +201,56 @@ function ScaledDashPreview({ t }: { t:Theme }) {
 // ─── Compact dashboard preview for small screens ─────────────────────────────
 function MobileDashPreview({ t }: { t:Theme }) {
   const kpis = [
-    { l:"Monthly spend", v:"$388.18" },
-    { l:"Active subs",   v:"14" },
-    { l:"Annual total",  v:"$4,658" },
-    { l:"Due soon",      v:"AWS" },
+    { l:"Monthly spend", v:"$388.18", h:"78% of budget" },
+    { l:"Active subs",   v:"14",      h:"2 renewing soon" },
+    { l:"Annual total",  v:"$4,658",  h:"projected" },
+    { l:"Due soon",      v:"AWS",     h:"in 1 day" },
   ];
   const bars = [29,31,27,34,42,38,31,46,39,35,43,38];
   const max = Math.max(...bars);
   const rows = [
-    { n:"Netflix", a:"$15.99" },
-    { n:"AWS",     a:"$43.20" },
-    { n:"Notion",  a:"$16.00" },
+    { n:"AWS",     c:"Cloud",     dot:"#38bdf8", a:"$43.20", due:"in 1d" },
+    { n:"Netflix", c:"Streaming", dot:"#f87171", a:"$15.99", due:"in 3d" },
+    { n:"Notion",  c:"Workspace", dot:"#a78bfa", a:"$16.00", due:"in 8d" },
   ];
   return (
-    <div style={{ width:"100%", maxWidth:420, margin:"24px auto 0", display:"flex", flexDirection:"column", gap:10 }}>
-      <div style={{ background:t.surface, border:`1px solid ${t.border}`, borderRadius:10, padding:"10px 12px", display:"flex", alignItems:"center", gap:8 }}>
+    <div style={{ width:"100%", maxWidth:440, margin:"24px auto 0", display:"flex", flexDirection:"column", gap:10 }}>
+      <div style={{ background:t.surface, border:`1px solid ${t.border}`, borderRadius:12, padding:"10px 14px", display:"flex", alignItems:"center", gap:8 }}>
         <span style={{ width:7, height:7, borderRadius:"50%", background:t.green, flexShrink:0 }} />
-        <span style={{ fontSize:12, color:t.text, fontFamily:"var(--font-display)" }}>Dashboard</span>
-        <span style={{ marginLeft:"auto", fontSize:10, color:t.text3, fontFamily:"var(--font-mono)" }}>Overview</span>
+        <span style={{ fontSize:12.5, fontWeight:500, color:t.text, fontFamily:"var(--font-display)" }}>Dashboard</span>
+        <span style={{ marginLeft:"auto", fontSize:10, color:t.greenInk, background:t.greenDim, border:`1px solid ${t.greenBorder}`, borderRadius:999, padding:"2px 8px", fontFamily:"var(--font-mono)" }}>Live</span>
       </div>
       <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:8 }}>
         {kpis.map(k => (
-          <div key={k.l} style={{ background:t.surface, border:`1px solid ${t.border}`, borderRadius:10, padding:"11px 12px", minWidth:0 }}>
+          <div key={k.l} style={{ background:t.surface, border:`1px solid ${t.border}`, borderRadius:12, padding:"12px 13px", minWidth:0 }}>
             <div style={{ fontSize:11, color:t.text3, fontFamily:"var(--font-display)" }}>{k.l}</div>
-            <div style={{ fontSize:18, fontWeight:500, color:t.text, fontFamily:"var(--font-display)", marginTop:6, fontVariantNumeric:"tabular-nums", overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }}>{k.v}</div>
+            <div style={{ fontSize:19, fontWeight:500, color:t.text, fontFamily:"var(--font-display)", marginTop:5, fontVariantNumeric:"tabular-nums", overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }}>{k.v}</div>
+            <div style={{ fontSize:10, color:t.text3, fontFamily:"var(--font-mono)", marginTop:4 }}>{k.h}</div>
           </div>
         ))}
       </div>
-      <div style={{ background:t.surface, border:`1px solid ${t.border}`, borderRadius:10, padding:12 }}>
-        <div style={{ fontSize:11, color:t.text2, fontFamily:"var(--font-display)", marginBottom:10 }}>Monthly spending</div>
-        <div style={{ display:"flex", alignItems:"flex-end", gap:3, height:64 }}>
+      <div style={{ background:t.surface, border:`1px solid ${t.border}`, borderRadius:12, padding:13 }}>
+        <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:8 }}>
+          <span style={{ fontSize:11.5, color:t.text2, fontFamily:"var(--font-display)" }}>Monthly budget</span>
+          <span style={{ fontSize:10.5, color:t.text3, fontFamily:"var(--font-mono)" }}>$388 / $500</span>
+        </div>
+        <div style={{ height:6, borderRadius:999, background:t.surface2, overflow:"hidden", marginBottom:12 }}>
+          <div style={{ width:"77.6%", height:"100%", borderRadius:999, background:t.green }} />
+        </div>
+        <div style={{ display:"flex", alignItems:"flex-end", gap:3, height:58 }}>
           {bars.map((v,i) => <div key={i} style={{ flex:1, height:`${(v/max)*100}%`, background:i===bars.length-1?t.green:t.border2, borderRadius:"2px 2px 0 0" }} />)}
         </div>
       </div>
-      <div style={{ background:t.surface, border:`1px solid ${t.border}`, borderRadius:10, overflow:"hidden" }}>
+      <div style={{ background:t.surface, border:`1px solid ${t.border}`, borderRadius:12, overflow:"hidden" }}>
         {rows.map((r,i) => (
-          <div key={r.n} style={{ display:"flex", alignItems:"center", gap:8, padding:"10px 12px", borderTop:i?`1px solid ${t.border}`:"none" }}>
-            <span style={{ flex:1, fontSize:12, color:t.text, fontFamily:"var(--font-display)" }}>{r.n}</span>
-            <span style={{ fontSize:12, color:t.text, fontFamily:"var(--font-mono)" }}>{r.a}</span>
+          <div key={r.n} style={{ display:"flex", alignItems:"center", gap:10, padding:"10px 13px", borderTop:i?`1px solid ${t.border}`:"none" }}>
+            <span style={{ width:7, height:7, borderRadius:"50%", background:r.dot, flexShrink:0 }} />
+            <div style={{ flex:1, minWidth:0 }}>
+              <div style={{ fontSize:12.5, color:t.text, fontFamily:"var(--font-display)" }}>{r.n}</div>
+              <div style={{ fontSize:10, color:t.text3, fontFamily:"var(--font-mono)" }}>{r.c}</div>
+            </div>
+            <span style={{ fontSize:10.5, color:r.due==="in 1d"||r.due==="in 3d"?t.amber:t.greenInk, fontFamily:"var(--font-mono)" }}>{r.due}</span>
+            <span style={{ fontSize:12, color:t.text, fontFamily:"var(--font-mono)", fontVariantNumeric:"tabular-nums" }}>{r.a}</span>
           </div>
         ))}
       </div>
@@ -249,21 +261,31 @@ function MobileDashPreview({ t }: { t:Theme }) {
 // ─── Dashboard Preview ────────────────────────────────────────────────────────
 function DashPreview({ t }: { t:Theme }) {
   const SUBS = [
-    { id:"aws",     name:"AWS",     cat:"Cloud",        amt:43.20, due:1 },
-    { id:"netflix", name:"Netflix", cat:"Streaming",    amt:15.99, due:3 },
-    { id:"figma",   name:"Figma",   cat:"Design",       amt:15.00, due:5 },
-    { id:"notion",  name:"Notion",  cat:"Productivity", amt:16.00, due:8 },
-    { id:"spotify", name:"Spotify", cat:"Music",        amt:10.99, due:11 },
-    { id:"github",  name:"GitHub",  cat:"Dev tools",    amt:4.00,  due:17 },
+    { id:"aws",     name:"AWS",     cat:"Cloud",        dot:"#38bdf8", cycle:"mo", amt:43.20, due:1 },
+    { id:"netflix", name:"Netflix", cat:"Streaming",    dot:"#f87171", cycle:"mo", amt:15.99, due:3 },
+    { id:"figma",   name:"Figma",   cat:"Design",       dot:"#f59e0b", cycle:"mo", amt:15.00, due:5 },
+    { id:"notion",  name:"Notion",  cat:"Productivity", dot:"#a78bfa", cycle:"mo", amt:16.00, due:8 },
+    { id:"spotify", name:"Spotify", cat:"Music",        dot:"#22c55e", cycle:"mo", amt:10.99, due:11 },
+    { id:"github",  name:"GitHub",  cat:"Dev tools",    dot:"#94a3b8", cycle:"yr", amt:4.00,  due:17 },
+  ];
+  const NAV = [
+    { label:"Overview",      I:LayoutDashboard, active:true },
+    { label:"Subscriptions", I:CreditCard,      active:false },
+    { label:"Vault",         I:Wallet,          active:false },
+    { label:"Catalog",       I:ListTree,        active:false },
+    { label:"Analytics",     I:BarChart3,       active:false },
   ];
   // Base figures describe the whole account. The six rows above are the part shown.
   const BASE_MONTHLY = 388.18;
+  const BUDGET = 500;
   const BASE_ACTIVE = 14;
   const [paused, setPaused] = useState<string[]>([]);
   const [sort, setSort] = useState<{ key:"due"|"amount"|"name"; dir:1|-1 }>({ key:"due", dir:1 });
   const isPaused = (id:string) => paused.includes(id);
   const toggle = (id:string) => setPaused(p => p.includes(id) ? p.filter(x => x !== id) : [...p, id]);
-  const monthly = BASE_MONTHLY - SUBS.filter(s => isPaused(s.id)).reduce((n,s) => n + s.amt, 0);
+  const saved = SUBS.filter(s => isPaused(s.id)).reduce((n,s) => n + s.amt, 0);
+  const monthly = BASE_MONTHLY - saved;
+  const budgetPct = Math.min(100, (monthly / BUDGET) * 100);
   const active = BASE_ACTIVE - paused.length;
   const enabled = SUBS.filter(s => !isPaused(s.id));
   const next = enabled.length ? enabled.reduce((a,b) => a.due <= b.due ? a : b) : null;
@@ -275,7 +297,7 @@ function DashPreview({ t }: { t:Theme }) {
   });
   const setSortKey = (key:"due"|"amount"|"name") => setSort(s => s.key === key ? { key, dir: s.dir === 1 ? -1 : 1 } : { key, dir: 1 });
   const kpis = [
-    { l:"Monthly Spend", v:`$${monthly.toFixed(2)}`, I:CreditCard, hint: paused.length ? `${paused.length} paused` : "this month", tone:t.text },
+    { l:"Monthly Spend", v:`$${monthly.toFixed(2)}`, I:CreditCard, hint: paused.length ? `saving $${saved.toFixed(2)}/mo` : `${budgetPct.toFixed(0)}% of $${BUDGET} budget`, tone:t.text },
     { l:"Active Subs",   v:String(active),           I:Zap,        hint:"running",   tone:t.text },
     { l:"Annual Total",  v:`$${Math.round(monthly*12).toLocaleString("en-US")}`, I:TrendingUp, hint:"projected", tone:t.text },
     { l:"Due Soon",      v: next ? next.name : "None", I:Bell,     hint: next ? `in ${next.due} ${next.due === 1 ? "day" : "days"}` : "all paused", tone: next && next.due <= 3 ? t.amber : t.text },
@@ -290,7 +312,7 @@ function DashPreview({ t }: { t:Theme }) {
     </button>
   );
   return (
-    <div className="dashpv" style={{ "--dash-focus": t.green, background:t.surface, overflow:"hidden", width:"100%", height:"100%", minWidth:0, display:"flex", flexDirection:"column" } as React.CSSProperties}>
+    <div className="dashpv" style={{ "--dash-focus": t.green, background:t.surface, overflow:"hidden", width:"100%", height:"100%", minWidth:0, display:"flex" } as React.CSSProperties}>
       <style>{`
         .dashpv button{font:inherit;color:inherit;background:none;border:none;padding:0}
         .dashpv :focus-visible{outline:2px solid var(--dash-focus);outline-offset:2px;border-radius:6px}
@@ -300,72 +322,111 @@ function DashPreview({ t }: { t:Theme }) {
         @keyframes dashpv-pop{from{opacity:.35;transform:translateY(3px)}}
         @keyframes dashpv-bar{from{transform:scaleY(0)}}
       `}</style>
-      {/* Chrome bar */}
-      <div style={{ background:t.surface2, borderBottom:`1px solid ${t.border}`, padding:"10px 18px", display:"flex", alignItems:"center", gap:8, animation:"dashpv-in 0.5s cubic-bezier(.22,1,.36,1) both" }}>
-        <span style={{ width:7, height:7, borderRadius:"50%", background:t.green, flexShrink:0 }} />
-        <span style={{ fontSize: 12, color:t.text2, fontFamily:"var(--font-display)" }}>Dashboard</span>
-        <span style={{ marginLeft:"auto", fontSize:11, color:t.text3, fontFamily:"var(--font-mono)" }}>Overview</span>
-      </div>
-      {/* KPI row */}
-      <div className="dash-preview-kpi" style={{ display:"grid", gridTemplateColumns:"repeat(4,1fr)", borderBottom:`1px solid ${t.border}`, flexShrink:0 }}>
-        {kpis.map(({ l,v,I,hint,tone },i) => (
-          <div key={i} style={{ padding:"14px 16px", borderRight:i<3?`1px solid ${t.border}`:"none", display:"flex", flexDirection:"column", gap:8, minWidth:0, transition:"background-color 0.15s ease", animation:`dashpv-in 0.55s ${0.06 + i*0.06}s cubic-bezier(.22,1,.36,1) both` }}
-            onMouseEnter={e=>{ (e.currentTarget as HTMLElement).style.background=t.surface2; }}
-            onMouseLeave={e=>{ (e.currentTarget as HTMLElement).style.background="transparent"; }}>
-            <div style={{ display:"flex", alignItems:"center", gap:8 }}>
-              <span style={{ width:24, height:24, borderRadius:6, background:t.surface2, display:"flex", alignItems:"center", justifyContent:"center", flexShrink:0 }}>
-                <I size={13} strokeWidth={1.5} color={t.text3} aria-hidden="true" />
-              </span>
-              <span style={{ fontSize:11, color:t.text3, fontFamily:"var(--font-display)" }}>{l}</span>
-            </div>
-            <div key={v} style={{ fontFamily:"var(--font-display)", fontSize:20, fontWeight:500, color:tone, lineHeight:1, fontVariantNumeric:"tabular-nums", whiteSpace:"nowrap", overflow:"hidden", textOverflow:"ellipsis", animation:"dashpv-pop 0.3s ease" }}>{v}</div>
-            <span style={{ fontSize:10, color:t.text3, fontFamily:"var(--font-mono)" }}>{hint}</span>
+      {/* Sidebar */}
+      <aside style={{ width:188, flexShrink:0, background:t.surface2, borderRight:`1px solid ${t.border}`, display:"flex", flexDirection:"column", padding:"14px 12px", gap:4 }}>
+        <div style={{ display:"flex", alignItems:"center", gap:8, padding:"4px 8px 14px" }}>
+          <span style={{ width:8, height:8, borderRadius:"50%", background:t.green, flexShrink:0 }} />
+          <span style={{ fontSize:13, fontWeight:500, color:t.text, fontFamily:"var(--font-display)" }}>Subsight</span>
+          <span style={{ marginLeft:"auto", fontSize:9.5, color:t.greenInk, background:t.greenDim, border:`1px solid ${t.greenBorder}`, borderRadius:999, padding:"1px 6px", fontFamily:"var(--font-mono)" }}>Pro</span>
+        </div>
+        {NAV.map(({ label, I, active:isActive }) => (
+          <div key={label} style={{ display:"flex", alignItems:"center", gap:9, padding:"8px 10px", borderRadius:8, background: isActive ? t.surface : "transparent", border: isActive ? `1px solid ${t.border}` : "1px solid transparent", color: isActive ? t.text : t.text3, fontSize:12, fontFamily:"var(--font-display)", fontWeight: isActive ? 500 : 400 }}>
+            <I size={14} strokeWidth={1.5} color={isActive ? t.greenInk : t.text3} aria-hidden="true" />
+            <span>{label}</span>
           </div>
         ))}
-      </div>
-      {/* Charts */}
-      <div className="dash-chart-row" style={{ display:"flex", borderBottom:`1px solid ${t.border}`, flexWrap:"wrap", flex:1, minHeight:0 }}>
-        <MiniBars t={t} />
-        <MiniDonut t={t} monthly={monthly} />
-      </div>
-      {/* Table */}
-      <div style={{ flexShrink:0 }}>
-        <div style={{ display:"grid", gridTemplateColumns:"1.8fr 1.5fr 1fr 0.9fr", alignItems:"center", padding:"9px 18px", borderBottom:`1px solid ${t.border}` }}>
-          {sortHead("name", "Service")}
-          <span style={{ fontSize:11, color:t.text3, fontFamily:"var(--font-mono)" }}>Category</span>
-          {sortHead("amount", "Amount")}
-          {sortHead("due", "Renews")}
+        <div style={{ marginTop:"auto", padding:"11px 10px", borderRadius:10, background:t.surface, border:`1px solid ${t.border}` }}>
+          <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:6 }}>
+            <span style={{ fontSize:10.5, color:t.text2, fontFamily:"var(--font-display)" }}>Monthly budget</span>
+            <span style={{ fontSize:10, color:t.text3, fontFamily:"var(--font-mono)" }}>{budgetPct.toFixed(0)}%</span>
+          </div>
+          <div style={{ height:5, borderRadius:999, background:t.surface2, overflow:"hidden" }}>
+            <div style={{ width:`${budgetPct}%`, height:"100%", borderRadius:999, background:t.green, transition:"width 0.25s ease" }} />
+          </div>
+          <div style={{ fontSize:10, color:t.text3, fontFamily:"var(--font-mono)", marginTop:6 }}>${monthly.toFixed(0)} of ${BUDGET}</div>
         </div>
-        <div className="dashpv-scroll" style={{ maxHeight:180, overflowY:"auto" }}>
-          {sorted.map((row,i) => {
-            const off = isPaused(row.id);
-            return (
-              <button key={row.id} type="button" aria-pressed={!off} title={off ? "Resume subscription" : "Pause subscription"}
-                aria-label={`${row.name}, $${row.amt.toFixed(2)}, ${off ? "paused" : `renews in ${row.due} days`}. ${off ? "Resume" : "Pause"} subscription.`}
-                onClick={()=>toggle(row.id)}
-                onMouseEnter={e=>{ (e.currentTarget as HTMLElement).style.background=t.surface2; }}
-                onMouseLeave={e=>{ (e.currentTarget as HTMLElement).style.background="transparent"; }}
-                style={{ display:"grid", gridTemplateColumns:"1.8fr 1.5fr 1fr 0.9fr", alignItems:"center", width:"100%", padding:"11px 18px", border:"none", borderBottom:i<sorted.length-1?`1px solid ${t.border}`:"none", background:"transparent", cursor:"pointer", textAlign:"left", opacity: off ? 0.55 : 1, transition:"background-color 0.15s ease, opacity 0.2s ease", animation:`dashpv-in 0.45s ${0.35 + i*0.03}s cubic-bezier(.22,1,.36,1) both` }}>
-                <span style={{ fontSize:13, color:t.text, fontFamily:"var(--font-display)", textDecoration: off ? "line-through" : "none", whiteSpace:"nowrap", overflow:"hidden", textOverflow:"ellipsis" }}>{row.name}</span>
-                <span style={{ fontSize:13, color:t.text2, fontFamily:"var(--font-display)", whiteSpace:"nowrap", overflow:"hidden", textOverflow:"ellipsis" }}>{row.cat}</span>
-                <span style={{ fontSize:13, color:t.text, fontFamily:"var(--font-mono)", fontVariantNumeric:"tabular-nums" }}>${row.amt.toFixed(2)}</span>
-                <span style={{ fontSize:12, fontFamily:"var(--font-mono)", color: off ? t.text3 : row.due <= 3 ? t.amber : t.greenInk }}>
-                  {off ? "paused" : `in ${row.due}d`}
+      </aside>
+      {/* Main panel */}
+      <div style={{ flex:1, minWidth:0, display:"flex", flexDirection:"column", overflow:"hidden" }}>
+        {/* Chrome bar */}
+        <div style={{ background:t.surface2, borderBottom:`1px solid ${t.border}`, padding:"10px 18px", display:"flex", alignItems:"center", gap:12, animation:"dashpv-in 0.5s cubic-bezier(.22,1,.36,1) both" }}>
+          <span style={{ fontSize:13, fontWeight:500, color:t.text, fontFamily:"var(--font-display)" }}>Overview</span>
+          <div style={{ marginLeft:"auto", display:"flex", alignItems:"center", gap:8 }}>
+            <div style={{ display:"flex", alignItems:"center", gap:6, padding:"4px 10px", borderRadius:7, border:`1px solid ${t.border}`, background:t.surface, color:t.text3, fontSize:11, fontFamily:"var(--font-mono)", minWidth:140 }}>
+              <Search size={11} aria-hidden="true" />
+              <span>Search subs...</span>
+            </div>
+            <div style={{ display:"inline-flex", alignItems:"center", gap:5, padding:"5px 10px", borderRadius:7, background:t.green, color:"#000", fontSize:11, fontWeight:500, fontFamily:"var(--font-display)" }}>
+              + Add sub
+            </div>
+          </div>
+        </div>
+        {/* KPI row */}
+        <div className="dash-preview-kpi" style={{ display:"grid", gridTemplateColumns:"repeat(4,1fr)", borderBottom:`1px solid ${t.border}`, flexShrink:0 }}>
+          {kpis.map(({ l,v,I,hint,tone },i) => (
+            <div key={i} style={{ padding:"13px 16px", borderRight:i<3?`1px solid ${t.border}`:"none", display:"flex", flexDirection:"column", gap:7, minWidth:0, transition:"background-color 0.15s ease", animation:`dashpv-in 0.55s ${0.06 + i*0.06}s cubic-bezier(.22,1,.36,1) both` }}
+              onMouseEnter={e=>{ (e.currentTarget as HTMLElement).style.background=t.surface2; }}
+              onMouseLeave={e=>{ (e.currentTarget as HTMLElement).style.background="transparent"; }}>
+              <div style={{ display:"flex", alignItems:"center", gap:8 }}>
+                <span style={{ width:24, height:24, borderRadius:6, background:t.surface2, display:"flex", alignItems:"center", justifyContent:"center", flexShrink:0 }}>
+                  <I size={13} strokeWidth={1.5} color={t.text3} aria-hidden="true" />
                 </span>
-              </button>
-            );
-          })}
+                <span style={{ fontSize:11, color:t.text3, fontFamily:"var(--font-display)" }}>{l}</span>
+              </div>
+              <div key={v} style={{ fontFamily:"var(--font-display)", fontSize:20, fontWeight:500, color:tone, lineHeight:1, fontVariantNumeric:"tabular-nums", whiteSpace:"nowrap", overflow:"hidden", textOverflow:"ellipsis", animation:"dashpv-pop 0.3s ease" }}>{v}</div>
+              <span style={{ fontSize:10, color:t.text3, fontFamily:"var(--font-mono)" }}>{hint}</span>
+            </div>
+          ))}
         </div>
-        <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", gap:12, padding:"8px 18px", borderTop:`1px solid ${t.border}`, minHeight:36, animation:"dashpv-in 0.5s 0.6s cubic-bezier(.22,1,.36,1) both" }}>
-          <span style={{ fontSize:10.5, color:t.text3, fontFamily:"var(--font-mono)" }}>
-            {paused.length ? `${paused.length} paused · click a row to resume` : "Click a row to pause a subscription"}
-          </span>
-          {paused.length > 0 && (
-            <button type="button" onClick={()=>setPaused([])}
-              style={{ fontSize:10.5, color:t.greenInk, fontFamily:"var(--font-mono)", border:`1px solid ${t.greenBorder}`, background:t.greenDim, borderRadius:999, padding:"2px 9px", cursor:"pointer" }}>
-              Reset
-            </button>
-          )}
+        {/* Charts */}
+        <div className="dash-chart-row" style={{ display:"grid", gridTemplateColumns:"3fr 1fr", borderBottom:`1px solid ${t.border}`, height:210, flexShrink:0, overflow:"hidden" }}>
+          <MiniBars t={t} />
+          <MiniDonut t={t} monthly={monthly} />
+        </div>
+        {/* Table */}
+        <div style={{ flex:1, minHeight:0, display:"flex", flexDirection:"column" }}>
+          <div style={{ display:"grid", gridTemplateColumns:"1.6fr 1.4fr 0.7fr 0.9fr 0.9fr", alignItems:"center", padding:"8px 18px", borderBottom:`1px solid ${t.border}`, flexShrink:0 }}>
+            {sortHead("name", "Service")}
+            <span style={{ fontSize:11, color:t.text3, fontFamily:"var(--font-mono)" }}>Category</span>
+            <span style={{ fontSize:11, color:t.text3, fontFamily:"var(--font-mono)" }}>Cycle</span>
+            {sortHead("amount", "Amount")}
+            {sortHead("due", "Renews")}
+          </div>
+          <div className="dashpv-scroll" style={{ flex:1, minHeight:0, overflowY:"auto" }}>
+            {sorted.map((row,i) => {
+              const off = isPaused(row.id);
+              return (
+                <button key={row.id} type="button" aria-pressed={!off} title={off ? "Resume subscription" : "Pause subscription"}
+                  aria-label={`${row.name}, $${row.amt.toFixed(2)}, ${off ? "paused" : `renews in ${row.due} days`}. ${off ? "Resume" : "Pause"} subscription.`}
+                  onClick={()=>toggle(row.id)}
+                  onMouseEnter={e=>{ (e.currentTarget as HTMLElement).style.background=t.surface2; }}
+                  onMouseLeave={e=>{ (e.currentTarget as HTMLElement).style.background="transparent"; }}
+                  style={{ display:"grid", gridTemplateColumns:"1.6fr 1.4fr 0.7fr 0.9fr 0.9fr", alignItems:"center", width:"100%", padding:"8px 18px", border:"none", borderBottom:i<sorted.length-1?`1px solid ${t.border}`:"none", background:"transparent", cursor:"pointer", textAlign:"left", opacity: off ? 0.55 : 1, transition:"background-color 0.15s ease, opacity 0.2s ease", animation:`dashpv-in 0.45s ${0.35 + i*0.03}s cubic-bezier(.22,1,.36,1) both` }}>
+                  <span style={{ fontSize:12.5, color:t.text, fontFamily:"var(--font-display)", textDecoration: off ? "line-through" : "none", whiteSpace:"nowrap", overflow:"hidden", textOverflow:"ellipsis" }}>{row.name}</span>
+                  <span style={{ display:"inline-flex", alignItems:"center", gap:7, fontSize:12, color:t.text2, fontFamily:"var(--font-display)", whiteSpace:"nowrap", overflow:"hidden", textOverflow:"ellipsis" }}>
+                    <span style={{ width:6, height:6, borderRadius:"50%", background:row.dot, flexShrink:0 }} />
+                    {row.cat}
+                  </span>
+                  <span style={{ fontSize:10.5, color:t.text3, fontFamily:"var(--font-mono)" }}>/{row.cycle}</span>
+                  <span style={{ fontSize:12.5, color:t.text, fontFamily:"var(--font-mono)", fontVariantNumeric:"tabular-nums" }}>${row.amt.toFixed(2)}</span>
+                  <span style={{ fontSize:11.5, fontFamily:"var(--font-mono)", color: off ? t.text3 : row.due <= 3 ? t.amber : t.greenInk }}>
+                    {off ? "paused" : `in ${row.due}d`}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+          <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", gap:12, padding:"8px 18px", borderTop:`1px solid ${t.border}`, minHeight:36, flexShrink:0, animation:"dashpv-in 0.5s 0.6s cubic-bezier(.22,1,.36,1) both" }}>
+            <span style={{ fontSize:10.5, color:t.text3, fontFamily:"var(--font-mono)" }}>
+              {paused.length ? `${paused.length} paused · saving $${saved.toFixed(2)}/mo · click a row to resume` : "Click any row to simulate pausing a subscription"}
+            </span>
+            {paused.length > 0 && (
+              <button type="button" onClick={()=>setPaused([])}
+                style={{ fontSize:10.5, color:t.greenInk, fontFamily:"var(--font-mono)", border:`1px solid ${t.greenBorder}`, background:t.greenDim, borderRadius:999, padding:"2px 9px", cursor:"pointer" }}>
+                Reset
+              </button>
+            )}
+          </div>
         </div>
       </div>
     </div>
@@ -579,7 +640,7 @@ export default function LandingPage() {
       `}</style>
 
       {/* ═══ NAV ════════════════════════════════════════════════════════════════ */}
-      <nav className="nav-wrap" style={{ position:"fixed", top:0, left:0, right:0, zIndex:100, display:"flex", justifyContent:"space-between", alignItems:"center", padding:"0 40px", height:68, background: pastHero ? t.bg : (themeKey==="dark" ? "rgba(10,10,10,0.32)" : "rgba(255,255,255,0.32)"), backdropFilter: pastHero ? "none" : "blur(14px)", WebkitBackdropFilter: pastHero ? "none" : "blur(14px)", borderBottom: pastHero ? `1px solid ${t.border}` : (themeKey==="dark" ? "1px solid rgba(255,255,255,0.08)" : "1px solid rgba(0,0,0,0.06)"), transition: "background-color 0.25s ease, border-color 0.25s ease, backdrop-filter 0.25s ease" }}>
+      <nav className="nav-wrap" style={{ position:"fixed", top:0, left:0, right:0, zIndex:100, display:"flex", justifyContent:"space-between", alignItems:"center", padding:"0 40px", height:68, background: pastHero ? (themeKey==="dark" ? "rgba(10,10,10,0.72)" : "rgba(255,255,255,0.74)") : (themeKey==="dark" ? "rgba(10,10,10,0.20)" : "rgba(255,255,255,0.12)"), backdropFilter: pastHero ? "blur(12px) saturate(130%)" : "blur(6px) saturate(140%)", WebkitBackdropFilter: pastHero ? "blur(12px) saturate(130%)" : "blur(6px) saturate(140%)", borderBottom: pastHero ? `1px solid ${t.border}` : (themeKey==="dark" ? "1px solid rgba(255,255,255,0.10)" : "1px solid rgba(0,0,0,0.08)"), boxShadow: !pastHero && themeKey==="dark" ? "inset 0 -1px 0 rgba(255,255,255,0.04)" : "none", transition: "background-color 0.25s ease, border-color 0.25s ease, backdrop-filter 0.25s ease, box-shadow 0.25s ease" }}>
 
         {/* Logo */}
         <Link href="/" style={{ display:"flex", alignItems:"center", gap:10, textDecoration:"none", flexShrink:0 }}>

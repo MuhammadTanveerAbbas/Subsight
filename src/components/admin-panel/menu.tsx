@@ -4,7 +4,6 @@ import { Ellipsis, LogOut } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
-import { ScrollArea } from "@/components/ui/scroll-area";
 import { SidebarToggle } from "@/components/admin-panel/sidebar-toggle";
 import {
   Tooltip,
@@ -57,14 +56,19 @@ function MenuRow({
           variant={active === id ? "secondary" : "ghost"}
           aria-current={active === id ? "page" : undefined}
           className={cn(
-            "w-full h-9 mb-0.5 text-[13px] hover:bg-muted hover:text-foreground",
-            mini ? "justify-center px-0" : "justify-start"
+            "w-full h-8.5 mb-0.5 text-[13px] rounded-md transition-colors hover:bg-muted/80 hover:text-foreground",
+            active === id && "bg-accent text-accent-foreground font-medium shadow-[inset_0_0_0_1px_hsl(var(--border))]",
+            mini ? "justify-center px-0" : "justify-start px-2.5"
           )}
         >
-          <span className={cn("flex shrink-0", mini ? "" : "mr-3")}>
-            <Icon size={17} className={color} />
+          <span className={cn("flex shrink-0", mini ? "" : "mr-2.5")}>
+            <Icon
+              size={16}
+              strokeWidth={1.65}
+              className={cn(active === id ? "text-current" : color || "text-muted-foreground")}
+            />
           </span>
-          {!mini && <p className="max-w-[190px] truncate">{label}</p>}
+          {!mini && <p className="max-w-[160px] truncate">{label}</p>}
         </Button>
       </TooltipTrigger>
       {mini && <TooltipContent side="right">{label}</TooltipContent>}
@@ -86,23 +90,23 @@ export function Menu({
   return (
     <TooltipProvider disableHoverableContent>
       <div className="flex min-h-0 flex-1 flex-col">
-        <ScrollArea className="min-h-0 flex-1 [&>div>div[style]]:!block">
-          <nav className="mt-3" aria-label="Main navigation">
-            <ul className="flex flex-col items-start space-y-0.5 px-2">
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
+          <nav className="mt-1" aria-label="Main navigation">
+            <ul className="flex flex-col items-start space-y-0.5 px-1">
               {groups.map(({ label, items }, index) => (
                 <li
-                  className={cn("w-full", index > 0 && label ? "pt-4" : "")}
+                  className={cn("w-full", index > 0 && label ? "pt-3.5" : "")}
                   key={label}
                 >
                   {isOpen && label ? (
-                    <p className="text-[11px] font-medium text-muted-foreground px-3 pb-1.5 max-w-[248px] truncate">
+                    <p className="text-[10.5px] font-medium uppercase tracking-wider text-muted-foreground/80 px-2.5 pb-1.5 max-w-[200px] truncate">
                       {label}
                     </p>
                   ) : mini && label ? (
                     <Tooltip delayDuration={100}>
                       <TooltipTrigger className="w-full pb-1" aria-label={label}>
                         <div className="w-full flex justify-center items-center">
-                          <Ellipsis className="h-4 w-4" />
+                          <Ellipsis className="h-4 w-4 text-muted-foreground" />
                         </div>
                       </TooltipTrigger>
                       <TooltipContent side="right">
@@ -123,38 +127,38 @@ export function Menu({
               ))}
             </ul>
           </nav>
-        </ScrollArea>
 
-        {/* Account block stays visible, the menu above it scrolls. */}
-        <div className="mt-2 border-t px-2 pb-0.5 pt-3">
-          {bottomItems.map((item) => (
-            <MenuRow
-              key={item.id}
-              item={item}
-              isOpen={isOpen}
-              active={active}
-              onNavigate={onNavigate}
-            />
-          ))}
-          <div className="mt-1">
-            <SidebarToggle isOpen={isOpen} setIsOpen={onToggleSidebar} withLabel={!mini} />
+          {/* Account block scrolls with the rest of the sidebar */}
+          <div className="mt-3 border-t px-1 pb-2 pt-2.5">
+            {bottomItems.map((item) => (
+              <MenuRow
+                key={item.id}
+                item={item}
+                isOpen={isOpen}
+                active={active}
+                onNavigate={onNavigate}
+              />
+            ))}
+            <div className="mt-1">
+              <SidebarToggle isOpen={isOpen} setIsOpen={onToggleSidebar} withLabel={!mini} />
+            </div>
+            <Tooltip delayDuration={100}>
+              <TooltipTrigger asChild>
+                <Button
+                  onClick={onSignOut}
+                  variant="outline"
+                  className="w-full h-9 mt-2 text-[13px]"
+                  aria-label="Sign out"
+                >
+                  <span className={cn("flex shrink-0", mini ? "" : "mr-3")}>
+                    <LogOut size={16} />
+                  </span>
+                  {!mini && <p className="whitespace-nowrap">Sign out</p>}
+                </Button>
+              </TooltipTrigger>
+              {mini && <TooltipContent side="right">Sign out</TooltipContent>}
+            </Tooltip>
           </div>
-          <Tooltip delayDuration={100}>
-            <TooltipTrigger asChild>
-              <Button
-                onClick={onSignOut}
-                variant="outline"
-                className="w-full h-9 mt-2 text-[13px]"
-                aria-label="Sign out"
-              >
-                <span className={cn("flex shrink-0", mini ? "" : "mr-3")}>
-                  <LogOut size={16} />
-                </span>
-                {!mini && <p className="whitespace-nowrap">Sign out</p>}
-              </Button>
-            </TooltipTrigger>
-            {mini && <TooltipContent side="right">Sign out</TooltipContent>}
-          </Tooltip>
         </div>
       </div>
     </TooltipProvider>

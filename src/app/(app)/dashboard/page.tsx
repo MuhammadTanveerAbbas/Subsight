@@ -377,7 +377,7 @@ export default function Dashboard() {
       {/* ── Desktop Sidebar (shadcn-ui-sidebar, adapted) ─────────────── */}
       <Sidebar
         groups={NAV_GROUPS}
-        bottomItems={NAV_BOTTOM}
+        bottomItems={NAV_BOTTOM.filter((item) => item.id !== "profile")}
         active={active}
         onNavigate={navTo}
         onSignOut={signOut}
@@ -464,7 +464,7 @@ export default function Dashboard() {
 
       {/* ── Main Content ─────────────────────────────────────────────── */}
       <div
-        className={`main-content-wrap transition-[margin-left] ease-in-out duration-300 ${sidebarOpen ? "lg:ml-72" : "lg:ml-[90px]"}`}
+        className={`main-content-wrap transition-[margin-left] ease-in-out duration-300 ${sidebarOpen ? "lg:ml-60" : "lg:ml-[72px]"}`}
         style={{
           flex: 1,
           minHeight: "100vh",
@@ -593,6 +593,24 @@ export default function Dashboard() {
               }}
             >
               {themeKey === "dark" ? <Sun size={16} strokeWidth={1.5} color={t.text2} /> : <Moon size={16} strokeWidth={1.5} color={t.text2} />}
+            </button>
+
+            <button
+              onClick={() => navTo("profile")}
+              aria-label="Profile"
+              aria-current={active === "profile" ? "page" : undefined}
+              title="Profile"
+              style={{
+                width: 36, height: 36,
+                border: `1px solid ${active === "profile" ? t.green : t.border2}`,
+                borderRadius: 8,
+                background: active === "profile" ? t.greenDim : t.surface2,
+                display: "flex", alignItems: "center",
+                justifyContent: "center", cursor: "pointer",
+                transition: "background-color 0.15s ease, border-color 0.15s ease", flexShrink: 0,
+              }}
+            >
+              <User size={16} strokeWidth={1.5} color={active === "profile" ? t.greenInk : t.text2} />
             </button>
 
             {/* Add button hidden on mobile (Add is in bottom bar) */}
