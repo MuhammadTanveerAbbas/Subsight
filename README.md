@@ -40,12 +40,12 @@
 
 **Problem:** Recurring SaaS charges accumulate invisibly across email inboxes, bank statements, and browser bookmarks with no single view of what renews when or what it costs monthly.
 
-**Solution:** Subsight pulls every recurring charge into one dashboard, adds a renewal calendar with email reminders, a vault for one-off spending, a software catalog for discovery, and optional AI insights — all stored in a Supabase database you control.
+**Solution:** Subsight pulls every recurring charge into one dashboard, adds a renewal calendar with email reminders, a vault for one-off spending, a software catalog for discovery, and optional AI insights all stored in a Supabase database you control.
 
 > [!NOTE]
 > Status: active development. Version 3.0.0, last verified 2026-12-31.
 
-Subsight Pro is an optional $9/month supporter plan with a 7-day free trial and a Pro badge. It does not gate any feature — every capability is available to all users for free.
+Subsight Pro is an optional $9/month supporter plan with a 7-day free trial and a Pro badge. It does not gate any feature every capability is available to all users for free.
 
 <a id="features"></a>
 
@@ -138,10 +138,10 @@ Open [http://localhost:3000](http://localhost:3000). Sign up, verify your email,
 
 ## <img src="https://api.iconify.design/lucide/mouse-pointer-click.svg?color=%2316A34A" width="22" height="22" alt=""> Usage
 
-1. **Add subscriptions** — search the catalog or fill in manually; AI auto-fill populates price, category, and cycle from a service name.
-2. **Set reminders** — open a subscription, enable the reminder toggle, and pick how many days before renewal to alert you.
-3. **Plan your budget** — the Plan view shows a combined monthly forecast of subscriptions and vault spending, with simulation toggles to preview cancellations.
-4. **Export or import** — download as JSON, CSV, PDF, or ICS; import a Wallos backup with a row-by-row preview.
+1. **Add subscriptions**: search the catalog or fill in manually; AI auto-fill populates price, category, and cycle from a service name.
+2. **Set reminders**: open a subscription, enable the reminder toggle, and pick how many days before renewal to alert you.
+3. **Plan your budget**: the Plan view shows a combined monthly forecast of subscriptions and vault spending, with simulation toggles to preview cancellations.
+4. **Export or import**: download as JSON, CSV, PDF, or ICS; import a Wallos backup with a row-by-row preview.
 
 <a id="architecture"></a>
 
@@ -190,7 +190,7 @@ Subsight-Tracker/
       api/
         ai/                   /autofill and /summary (Groq)
         catalog/              software, categories, compare, ratings, sync, updates
-        cron/                 /cleanup — webhook event pruning
+        cron/                 /cleanup webhook event pruning
         reminders/send        Renewal and cancel-by email reminders
         stripe/               checkout, portal, webhook
         subscriptions/        CRUD endpoint
@@ -318,7 +318,7 @@ Then check:
 
 ## <img src="https://api.iconify.design/lucide/triangle-alert.svg?color=%23D97706" width="22" height="22" alt=""> Limitations
 
-1. Currency conversion uses fixed rates from the app — not live exchange rates.
+1. Currency conversion uses fixed rates from the app not live exchange rates.
 2. Catalog data quality depends on upstream sources; some plans lack verified prices.
 3. Email reminders require a working SMTP configuration; there is no built-in email provider.
 
@@ -336,7 +336,7 @@ Released under the MIT license. See [LICENSE](LICENSE).
 <a href="https://github.com/MuhammadTanveerAbbas/Subsight-Tracker/issues"><img src="https://api.iconify.design/lucide/message-circle.svg?color=%230284C7" width="14" height="14" alt=""> Feature requests</a> ·
 <a href="https://github.com/MuhammadTanveerAbbas/Subsight-Tracker/releases"><img src="https://api.iconify.design/lucide/rocket.svg?color=%23EF4444" width="14" height="14" alt=""> Releases</a> ·
 <a href="https://muhammadtanveerabbas.vercel.app"><img src="https://api.iconify.design/lucide/globe.svg?color=%2316A34A" width="14" height="14" alt=""> Website</a> ·
+<a href="https://linkedin.com/in/muhammadtanveerabbas"><img src="https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/linkedin/linkedin-original.svg" width="14" height="14" alt=""> LinkedIn</a> ·
 <a href="https://github.com/muhammadtanveerabbas"><picture><source media="(prefers-color-scheme: dark)" srcset="https://api.iconify.design/simple-icons/github.svg?color=%23FFFFFF"><img src="https://api.iconify.design/simple-icons/github.svg?color=%23181717" width="14" height="14" alt=""></picture> GitHub</a> ·
 <a href="https://x.com/m_tanveerabbas"><picture><source media="(prefers-color-scheme: dark)" srcset="https://api.iconify.design/simple-icons/x.svg?color=%23FFFFFF"><img src="https://api.iconify.design/simple-icons/x.svg?color=%23000000" width="14" height="14" alt=""></picture> X</a> ·
-<a href="https://linkedin.com/in/muhammadtanveerabbas"><img src="https://cdn.jsdelivr.net/npm/devicon@2.18.0/icons/linkedin/linkedin-original.svg" width="14" height="14" alt=""> LinkedIn</a> ·
 <a href="https://github.com/MuhammadTanveerAbbas/Subsight-Tracker/pulls"><img src="https://api.iconify.design/lucide/code.svg?color=%230891B2" width="14" height="14" alt=""> Contribute</a>
